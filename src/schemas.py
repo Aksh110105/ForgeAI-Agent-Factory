@@ -218,6 +218,9 @@ class BudgetState(BaseModel):
     """Live tracking of tokens and elapsed wall time across a factory run."""
     execution_mode: str = "local"
     tokens_used: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    usage_source: Literal["none_deterministic", "provider_reported", "estimated_fallback"] = "none_deterministic"
     elapsed_seconds: float = 0.0
     llm_calls: int = 0
     deterministic_ops: int = 0

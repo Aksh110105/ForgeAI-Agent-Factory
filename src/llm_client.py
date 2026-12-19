@@ -54,7 +54,7 @@ CLOUD_PRESETS: Dict[str, Dict[str, str]] = {
     },
     "Gemini (OpenAI-compat)": {
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "model": "gemini-flash-latest",
+        "model": "gemini-3.1-flash-lite",
         "env_var": "GEMINI_API_KEY",
     },
     "OpenRouter": {
@@ -170,7 +170,7 @@ class LLMClient:
             self.base_url = (base_url or env_base or PROVIDER_DEFAULTS["openai"]["base_url"]).strip().rstrip("/")
             env_model = os.getenv("FORGEAI_MODEL", "").strip()
             default_cloud_model = (
-                "gemini-flash-latest" if "googleapis.com" in self.base_url.lower() else PROVIDER_DEFAULTS["openai"]["model"]
+                "gemini-3.1-flash-lite" if "googleapis.com" in self.base_url.lower() else PROVIDER_DEFAULTS["openai"]["model"]
             )
             self.model = (model or env_model or default_cloud_model).strip()
             self.api_key = (api_key or _resolve_api_key_from_env(self.base_url)).strip()
@@ -384,13 +384,18 @@ class LLMClient:
         )
         return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
-    def check_budget(self) -> None:
-        """Update elapsed time and raise BudgetExceededError if limits are exceeded."""
+    def check_budget(self, upcoming_input_tokens: int = 0) -> None:
+        """Enforce cumulative run-wide token and latency budgets (including pre-flight check)."""
         self.state.elapsed_seconds = round(time.monotonic() - self._start_time, 3)
-        if self.state.tokens_used > self.budget.max_tokens:
+        remaining = self.budget.max_tokens - self.state.tokens_used
+        if self.state.tokens_used > self.budget.max_tokens or (
+            upcoming_input_tokens > 0 and upcoming_input_tokens > remaining
+        ):
             self.state.stopped_early = True
             self.state.stop_reason = (
-                f"Token budget exceeded ({self.state.tokens_used} > {self.budget.max_tokens})"
+                f"Run token budget insufficient/exceeded "
+                f"(used={self.state.tokens_used}, upcoming_est={upcoming_input_tokens}, "
+                f"limit={self.budget.max_tokens})"
             )
             raise BudgetExceededError(self.state.stop_reason)
         if self.state.elapsed_seconds > self.budget.max_latency_seconds:
@@ -414,8 +419,9 @@ class LLMClient:
         temperature: float = 0.2,
         max_tokens: int = 1200,
         json_mode: bool = False,
+        max_retries: int = 2,
     ) -> Optional[str]:
-        """Call the configured live LLM, or return None in ``local`` deterministic mode."""
+        """Call the configured live LLM with bounded retry on transient errors, or return None in ``local`` mode."""
         if not self.is_live:
             return None
 
@@ -423,7 +429,6 @@ class LLMClient:
         if not valid:
             raise InvalidProviderConfigError(msg)
 
-        self.check_budget()
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -431,6 +436,9 @@ class LLMClient:
         key = self._cache_key(messages, temperature, max_tokens)
         if key in self._cache:
             return self._cache[key]
+
+        # Pre-flight cumulative run budget check before sending a new live request
+        self.check_budget(upcoming_input_tokens=estimate_tokens(system_prompt + user_prompt))
 
         headers = {"Content-Type": "application/json"}
         if self.api_key:
@@ -445,20 +453,50 @@ class LLMClient:
         if json_mode and self.provider == "openai":
             body["response_format"] = {"type": "json_object"}
 
-        try:
-            with httpx.Client(timeout=self.timeout) as client:
-                resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=body)
-                resp.raise_for_status()
-                data = resp.json()
-        except Exception as exc:
-            raise RuntimeError(f"LLM call failed ({self.provider}/{self.model}): {exc}") from exc
+        transient_statuses = {429, 500, 502, 503, 504}
+        data: Optional[Dict[str, Any]] = None
+        last_exc: Optional[Exception] = None
+
+        for attempt in range(max_retries + 1):
+            try:
+                with httpx.Client(timeout=self.timeout) as client:
+                    resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=body)
+                    if resp.status_code in transient_statuses and attempt < max_retries:
+                        time.sleep(1.0 * (2**attempt))
+                        continue
+                    resp.raise_for_status()
+                    data = resp.json()
+                    break
+            except (httpx.TimeoutException, httpx.ConnectError) as exc:
+                last_exc = exc
+                if attempt < max_retries:
+                    time.sleep(1.0 * (2**attempt))
+                    continue
+                raise RuntimeError(f"LLM call failed after {attempt + 1} attempt(s) ({self.provider}/{self.model}): {exc}") from exc
+            except Exception as exc:
+                raise RuntimeError(f"LLM call failed ({self.provider}/{self.model}): {exc}") from exc
+
+        if data is None:
+            raise RuntimeError(f"LLM call returned no data ({self.provider}/{self.model}): {last_exc}")
 
         content = data["choices"][0]["message"]["content"]
-        usage = data.get("usage", {})
-        tokens = usage.get("total_tokens") or (
-            estimate_tokens(system_prompt + user_prompt) + estimate_tokens(content)
-        )
-        self.state.tokens_used += int(tokens)
+        usage = data.get("usage") or {}
+        p_tok = int(usage.get("prompt_tokens") or 0)
+        c_tok = int(usage.get("completion_tokens") or 0)
+        total_tok = int(usage.get("total_tokens") or (p_tok + c_tok))
+        if total_tok == 0:
+            # Explicitly labeled fallback estimate ONLY when a live provider omits usage metadata
+            p_tok = estimate_tokens(system_prompt + user_prompt)
+            c_tok = estimate_tokens(content)
+            total_tok = p_tok + c_tok
+            self.state.usage_source = "estimated_fallback"
+        else:
+            if self.state.usage_source != "estimated_fallback":
+                self.state.usage_source = "provider_reported"
+
+        self.state.prompt_tokens += p_tok
+        self.state.completion_tokens += c_tok
+        self.state.tokens_used += total_tok
         self.state.llm_calls += 1
         self.state.elapsed_seconds = round(time.monotonic() - self._start_time, 3)
 

@@ -64,6 +64,8 @@ def _select_next_targeted_fix(
                         f"Dominant failure category: {target_cat}\n"
                         f"Failed cases:\n{orig_failure}\n"
                         f"Current retrieval_config: {updated.retrieval_config.model_dump_json()}\n"
+                        "Rule: For prompt_defect, modify ONLY prompt_append (keep retrieval_updates empty {}). "
+                        "Use retrieval_updates ONLY for retrieval_miss or context-window cutoffs.\n"
                         'Return JSON: {"diagnosis": str, "change_description": str, "rationale": str, '
                         '"prompt_append": str, "retrieval_updates": dict}'
                     ),
@@ -72,23 +74,35 @@ def _select_next_targeted_fix(
                 )
                 if isinstance(suggestion, dict) and suggestion.get("change_description"):
                     p_add = str(suggestion.get("prompt_append", "")).strip()
+                    prompt_changed = False
                     if p_add and p_add not in updated.system_prompt:
                         updated.system_prompt = f"{updated.system_prompt}\n{p_add}"
+                        prompt_changed = True
                     r_upd = suggestion.get("retrieval_updates")
-                    if isinstance(r_upd, dict):
+                    retrieval_changed = False
+                    if isinstance(r_upd, dict) and r_upd:
                         cfg_dict = updated.retrieval_config.model_dump()
+                        before_cfg = dict(cfg_dict)
                         for k in ("chunk_size", "chunk_overlap", "top_k", "min_score_threshold", "keyword_boost"):
                             if k in r_upd:
                                 cfg_dict[k] = r_upd[k]
-                        updated.retrieval_config = updated.retrieval_config.model_validate(cfg_dict)
+                        if cfg_dict != before_cfg:
+                            updated.retrieval_config = updated.retrieval_config.model_validate(cfg_dict)
+                            retrieval_changed = True
+                    # Accurately classify pure retrieval parameter changes as retrieval_miss
+                    effective_cat = (
+                        "retrieval_miss"
+                        if (retrieval_changed and not prompt_changed and target_cat == "prompt_defect")
+                        else target_cat
+                    )
                     return (
                         updated,
                         llm_key,
-                        target_cat,
+                        effective_cat,
                         orig_failure,
-                        str(suggestion.get("diagnosis", f"Live critic diagnosed {target_cat}.")),
+                        str(suggestion.get("diagnosis", f"Live critic diagnosed {effective_cat}.")),
                         str(suggestion["change_description"]),
-                        str(suggestion.get("rationale", f"Targeted LLM fix for {target_cat}.")),
+                        str(suggestion.get("rationale", f"Targeted LLM fix for {effective_cat}.")),
                         addressed_ids,
                     )
             except Exception:
@@ -156,10 +170,8 @@ def _select_next_targeted_fix(
                 )
 
         elif target_cat == "prompt_defect":
-            # Patch A: Verbatim numeric/factual precision & explicit citations
+            # Patch A (Prompt-only): Verbatim numeric/factual precision & explicit citations
             if "prompt_defect:precision_citation" not in tried_patches:
-                old_k = updated.retrieval_config.top_k
-                updated.retrieval_config.top_k = min(7, old_k + 1)
                 rule = (
                     "\n[TARGETED FIX - FACTUAL PRECISION]: Synthesize across all relevant retrieved passages, "
                     "preserve exact numeric figures, thresholds, and timelines verbatim, and cite every source filename explicitly."
@@ -169,27 +181,46 @@ def _select_next_targeted_fix(
                 return (
                     updated,
                     "prompt_defect:precision_citation",
-                    target_cat,
+                    "prompt_defect",
                     orig_failure,
                     "Expected documents were retrieved, but key numeric figures or secondary facts were omitted.",
-                    f"Added factual-precision & explicit-citation directive and bumped top_k ({old_k}->{updated.retrieval_config.top_k}).",
-                    "Constraining the synthesis step to retain exact policy numbers directly targets missed atomic facts.",
+                    "Appended factual-precision & explicit-citation directive to system_prompt (retrieval_config unchanged).",
+                    "Constraining the synthesis step to retain exact policy numbers directly targets missed atomic facts without altering retrieval.",
                     addressed_ids,
                 )
 
-            # Patch B: Smaller chunk granularity to isolate missed figures
-            if "prompt_defect:chunk_granularity" not in tried_patches and updated.retrieval_config.chunk_size > 280:
+            # Patch B (Prompt-only): Exact terminology & multi-passage synthesis constraint
+            if "prompt_defect:terminology_retention" not in tried_patches:
+                rule = (
+                    "\n[TARGETED FIX - EXACT TERMINOLOGY]: When answering multi-document or policy nuance questions, "
+                    "retain exact policy terminology, vendor names, and eligibility qualifiers verbatim from each cited source."
+                )
+                if rule.strip() not in updated.system_prompt:
+                    updated.system_prompt += rule
+                return (
+                    updated,
+                    "prompt_defect:terminology_retention",
+                    "prompt_defect",
+                    orig_failure,
+                    "Answers paraphrased or dropped specific policy terms and qualifiers from retrieved context.",
+                    "Appended exact-terminology & qualifier retention directive to system_prompt (retrieval_config unchanged).",
+                    "Prevents lossy paraphrasing of key policy terms while keeping retrieval parameters isolated.",
+                    addressed_ids,
+                )
+
+            # Patch C (Explicitly classified as retrieval_miss): Fine-grained chunking when prompt fixes are exhausted
+            if "retrieval_miss:chunk_granularity" not in tried_patches and updated.retrieval_config.chunk_size > 280:
                 old_size = updated.retrieval_config.chunk_size
                 updated.retrieval_config.chunk_size = max(280, old_size - 100)
                 updated.retrieval_config.chunk_overlap = min(120, updated.retrieval_config.chunk_overlap + 25)
                 return (
                     updated,
-                    "prompt_defect:chunk_granularity",
-                    target_cat,
+                    "retrieval_miss:chunk_granularity",
+                    "retrieval_miss",
                     orig_failure,
-                    "Target fact sat inside a long section chunk that ranked below another paragraph.",
+                    "Prompt-only fixes did not surface the target fact because it sat inside a coarse section chunk.",
                     f"Reduced chunk_size ({old_size}->{updated.retrieval_config.chunk_size}) with overlap {updated.retrieval_config.chunk_overlap}.",
-                    "Tighter chunks increase sentence-level precision for specific policy figures.",
+                    "Reclassified as a retrieval granularity issue; tighter chunks isolate specific policy figures.",
                     addressed_ids,
                 )
 

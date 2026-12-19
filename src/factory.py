@@ -218,11 +218,12 @@ def run_factory(
             use_llm_judge=use_llm_judge,
         )
 
-    # Stage 6: Mandatory Critic-Optimizer Loop (<=3 targeted iterations)
+    # Stage 6: Mandatory Critic-Optimizer Loop (<=3 targeted iterations; golden eval_set passed as immutable tuple)
     _progress("Stage 6: Running Critic-Optimizer Loop (<=3 iterations)...", 0.85)
+    frozen_eval_set = tuple(tc.model_copy(deep=True) for tc in eval_set)
     final_def, scorecards, logs = run_critic_optimizer(
         initial_definition=starting_def,
-        eval_set=eval_set,
+        eval_set=frozen_eval_set,
         docs_dir=docs_path,
         docs=docs,
         llm=llm,
@@ -242,7 +243,7 @@ def run_factory(
             requirements=safe_requirements,
             groundability=groundability,
             final_definition=final_def,
-            eval_set=eval_set,
+            eval_set=frozen_eval_set,
             scorecards=scorecards,
             logs=logs,
             tournament=tournament_results or None,
@@ -251,6 +252,7 @@ def run_factory(
             provider_label=provider_label,
             run_config=run_config,
             document_manifest=manifest,
+            initial_definition=starting_def,
         )
 
     _progress("Completed.", 1.0)

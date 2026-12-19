@@ -130,3 +130,127 @@ def test_deterministic_mode_reports_zero_llm_tokens_and_budget_guard_stops_when_
     )
     assert budgeted_llm.state.stopped_early is True
     assert len(logs) == 0
+
+
+def test_llm_client_retries_transient_503_and_records_real_usage():
+    from unittest.mock import MagicMock, patch
+    import httpx
+
+    fail_resp = MagicMock(status_code=503)
+    ok_resp = MagicMock(status_code=200)
+    ok_resp.raise_for_status.return_value = None
+    ok_resp.json.return_value = {
+        "choices": [{"message": {"content": '{"status": "ok"}'}}],
+        "usage": {"prompt_tokens": 12, "completion_tokens": 8, "total_tokens": 20},
+    }
+
+    with patch("src.llm_client.time.sleep", return_value=None), patch(
+        "src.llm_client.httpx.Client.post", side_effect=[httpx.ReadTimeout("timeout"), fail_resp, ok_resp]
+    ) as mock_post:
+        client = LLMClient(
+            provider="openai",
+            model="gemini-3.1-flash-lite",
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+            api_key="test-key",
+        )
+        parsed = client.chat_json("sys", "usr")
+        assert parsed == {"status": "ok"}
+        assert mock_post.call_count == 3
+        assert client.state.prompt_tokens == 12
+        assert client.state.completion_tokens == 8
+        assert client.state.tokens_used == 20
+        assert client.state.usage_source == "provider_reported"
+        assert client.state.llm_calls == 1
+
+
+def test_preflight_budget_blocks_request_when_remaining_budget_insufficient():
+    from unittest.mock import MagicMock, patch
+    from src.llm_client import BudgetExceededError
+
+    tight_budget = BudgetConfig(max_tokens=500, max_iterations=3)
+    client = LLMClient(
+        provider="openai",
+        model="gemini-3.1-flash-lite",
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        api_key="test-key",
+        budget=tight_budget,
+    )
+    client.state.tokens_used = 490  # Only 10 tokens remaining
+
+    with patch("src.llm_client.httpx.Client.post") as mock_post:
+        import pytest
+        with pytest.raises(BudgetExceededError):
+            client.chat("System instructions here.", "A" * 200)  # ~55 est tokens > 10 remaining
+        # Must block BEFORE making any HTTP request
+        assert mock_post.call_count == 0
+        assert client.state.stopped_early is True
+
+    # Also verify explicit estimated_fallback label when live provider omits usage metadata
+    ok_no_usage = MagicMock(status_code=200)
+    ok_no_usage.raise_for_status.return_value = None
+    ok_no_usage.json.return_value = {"choices": [{"message": {"content": "hello"}}]}
+    client2 = LLMClient(
+        provider="openai",
+        model="gemini-3.1-flash-lite",
+        base_url="https://generativelanguage.googleapis.com/v1beta/openai",
+        api_key="test-key",
+        budget=BudgetConfig(max_tokens=2000),
+    )
+    with patch("src.llm_client.httpx.Client.post", return_value=ok_no_usage):
+        client2.chat("sys", "usr")
+        assert client2.state.usage_source == "estimated_fallback"
+        assert client2.state.tokens_used > 0
+
+
+def test_critic_distinguishes_prompt_defect_from_retrieval_parameter_changes():
+    from src.critic import _select_next_targeted_fix
+    from src.schemas import CaseEvaluation, Scorecard
+
+    req = run_intake("HR policy assistant for shore staff.", docs_dir=DEMO1_DOCS)
+    defn = generate_agent_definition(req, docs_dir=DEMO1_DOCS, strategy_name="concise_baseline")
+    fake_sc = Scorecard(
+        iteration=0,
+        total_cases=1,
+        passed_cases=0,
+        pass_rate=0.0,
+        groundedness_rate=1.0,
+        correctness_rate=0.0,
+        citation_validity_rate=1.0,
+        refusal_accuracy=1.0,
+        schema_compliance_rate=1.0,
+        failure_breakdown={"prompt_defect": 1},
+        cases=[
+            CaseEvaluation(
+                test_id="Q01",
+                category="answerable",
+                question="How many days?",
+                should_refuse=False,
+                agent_answer="Some days.",
+                agent_sources=["Leave_Policy_2026.pdf"],
+                grounded=True,
+                correct=False,
+                citation_valid=True,
+                refusal_ok=True,
+                passed=False,
+                failure_category="prompt_defect",
+                reason="Missing key expected fact(s): ['24 working days'].",
+            )
+        ],
+    )
+    tried: set[str] = set()
+    # Patch 1 & Patch 2 under prompt_defect MUST NOT alter retrieval_config
+    upd1, key1, cat1, *_ = _select_next_targeted_fix(defn, fake_sc, tried)
+    tried.add(key1)
+    assert cat1 == "prompt_defect"
+    assert upd1.retrieval_config == defn.retrieval_config
+    assert upd1.system_prompt != defn.system_prompt
+
+    upd2, key2, cat2, *_ = _select_next_targeted_fix(upd1, fake_sc, tried)
+    tried.add(key2)
+    assert cat2 == "prompt_defect"
+    assert upd2.retrieval_config == defn.retrieval_config
+
+    # Patch 3 modifies chunk_size and MUST be classified as retrieval_miss, not prompt_defect
+    upd3, key3, cat3, *_ = _select_next_targeted_fix(upd2, fake_sc, tried)
+    assert cat3 == "retrieval_miss"
+    assert upd3.retrieval_config.chunk_size < defn.retrieval_config.chunk_size

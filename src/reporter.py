@@ -96,6 +96,24 @@ def render_iteration_logs_md(logs: Sequence[IterationLogEntry]) -> str:
     return "\n".join(lines).strip() + "\n"
 
 
+def _scorecard_counts(sc: Scorecard) -> dict:
+    """Compute exact numerators and denominators for every percentage metric."""
+    ans = [c for c in sc.cases if not c.should_refuse]
+    oos = [c for c in sc.cases if c.should_refuse]
+    return {
+        "pass": (sc.passed_cases, sc.total_cases),
+        "grounded": (sum(1 for c in ans if c.grounded), len(ans)),
+        "correct": (sum(1 for c in ans if c.correct), len(ans)),
+        "citation": (sum(1 for c in sc.cases if c.citation_valid), sc.total_cases),
+        "refusal": (sum(1 for c in oos if c.refusal_ok), len(oos)),
+        "schema": (sum(1 for c in sc.cases if c.schema_ok), sc.total_cases),
+    }
+
+
+def _fmt_ratio(rate: float, num: int, den: int) -> str:
+    return f"{rate:.1%} ({num}/{den})"
+
+
 def render_honest_report_md(
     requirements: Requirements,
     groundability: GroundabilityReport,
@@ -108,9 +126,10 @@ def render_honest_report_md(
     provider_label: str = "deterministic_local",
     run_config: Optional[RunConfig] = None,
 ) -> str:
-    """Render an honest, evidence-backed REPORT.md highlighting remaining failures."""
+    """Render an honest, evidence-backed REPORT.md with explicit numerator/denominator on every rate."""
     initial_sc = scorecards[0]
     final_sc = select_best_scorecard(scorecards)
+    fc = _scorecard_counts(final_sc)
     remaining_failures = [c for c in final_sc.cases if not c.passed]
     reverted_note = (
         f" *(retained from Iter {final_sc.iteration}; later iteration(s) did not improve and were reverted)*"
@@ -127,13 +146,13 @@ def render_honest_report_md(
         f"- **Execution Mode:** `{provider_label}`",
         f"- **Selected Tools:** `{', '.join(final_definition.tools) if final_definition.tools else 'none (retrieval-only)'}`",
         f"- **Prompt Strategy:** `{final_definition.prompt_strategy}` (v{final_definition.version})",
-        f"- **Initial Pass Rate (Iter 0):** **{initial_sc.pass_rate:.1%}** ({initial_sc.passed_cases}/{initial_sc.total_cases})",
-        f"- **Final Retained Pass Rate (Iter {final_sc.iteration}):** **{final_sc.pass_rate:.1%}** ({final_sc.passed_cases}/{final_sc.total_cases}){reverted_note}",
-        f"- **Independent Metrics:** Groundedness **{final_sc.groundedness_rate:.1%}** | "
-        f"Factual Correctness **{final_sc.correctness_rate:.1%}** | "
-        f"Citation Validity **{final_sc.citation_validity_rate:.1%}** | "
-        f"Refusal Accuracy **{final_sc.refusal_accuracy:.1%}** | "
-        f"Schema Compliance **{final_sc.schema_compliance_rate:.1%}**",
+        f"- **Initial Pass Rate (Iter 0):** **{_fmt_ratio(initial_sc.pass_rate, initial_sc.passed_cases, initial_sc.total_cases)}**",
+        f"- **Final Retained Pass Rate (Iter {final_sc.iteration}):** **{_fmt_ratio(final_sc.pass_rate, final_sc.passed_cases, final_sc.total_cases)}**{reverted_note}",
+        f"- **Independent Metrics:** Groundedness **{_fmt_ratio(final_sc.groundedness_rate, *fc['grounded'])}** | "
+        f"Factual Correctness **{_fmt_ratio(final_sc.correctness_rate, *fc['correct'])}** | "
+        f"Citation Validity **{_fmt_ratio(final_sc.citation_validity_rate, *fc['citation'])}** | "
+        f"Refusal Accuracy **{_fmt_ratio(final_sc.refusal_accuracy, *fc['refusal'])}** | "
+        f"Schema Compliance **{_fmt_ratio(final_sc.schema_compliance_rate, *fc['schema'])}**",
     ]
     if run_config:
         lines.append(f"- **Run ID / UTC Timestamp:** `{run_config.run_id}` ({run_config.timestamp_utc})")
@@ -176,10 +195,13 @@ def render_honest_report_md(
     lines.append("| :---: | :---: | :---: | :---: | :---: | :---: | :--- |")
     for sc in scorecards:
         fb = ", ".join(f"{k}:{v}" for k, v in sorted(sc.failure_breakdown.items())) or "none"
+        c = _scorecard_counts(sc)
         lines.append(
-            f"| {sc.iteration} | {sc.pass_rate:.1%} ({sc.passed_cases}/{sc.total_cases}) | "
-            f"{sc.groundedness_rate:.1%} | {sc.correctness_rate:.1%} | "
-            f"{sc.citation_validity_rate:.1%} | {sc.refusal_accuracy:.1%} | {fb} |"
+            f"| {sc.iteration} | {_fmt_ratio(sc.pass_rate, *c['pass'])} | "
+            f"{_fmt_ratio(sc.groundedness_rate, *c['grounded'])} | "
+            f"{_fmt_ratio(sc.correctness_rate, *c['correct'])} | "
+            f"{_fmt_ratio(sc.citation_validity_rate, *c['citation'])} | "
+            f"{_fmt_ratio(sc.refusal_accuracy, *c['refusal'])} | {fb} |"
         )
     lines.append("")
 
@@ -199,7 +221,16 @@ def render_honest_report_md(
             lines.append("- **LLM Tokens Used:** `0` *(deterministic local mode — no external LLM calls)*")
             lines.append(f"- **Deterministic Local Operations:** {budget_state.deterministic_ops}")
         else:
-            lines.append(f"- **LLM Tokens Used:** {budget_state.tokens_used:,}")
+            source_tag = (
+                "provider-reported"
+                if budget_state.usage_source == "provider_reported"
+                else "estimated (provider omitted usage metadata)"
+            )
+            lines.append(
+                f"- **LLM Tokens Used:** {budget_state.tokens_used:,} "
+                f"(prompt: {budget_state.prompt_tokens:,}, completion: {budget_state.completion_tokens:,}; "
+                f"source: `{source_tag}`)"
+            )
             lines.append(f"- **Live LLM Calls:** {budget_state.llm_calls}")
         lines.append(f"- **Elapsed Wall Time:** {budget_state.elapsed_seconds:.2f}s")
         if budget_state.stopped_early:
@@ -275,6 +306,7 @@ def persist_run_artifacts(
     provider_label: str = "deterministic_local",
     run_config: Optional[RunConfig] = None,
     document_manifest: Optional[DocumentManifest] = None,
+    initial_definition: Optional[AgentDefinition] = None,
 ) -> Path:
     """Write the complete reproducible artifact bundle for a ForgeAI factory run."""
     out = Path(output_dir)
@@ -285,6 +317,8 @@ def persist_run_artifacts(
         save_json(out / "run_config.json", run_config.model_dump())
     if document_manifest is not None:
         save_json(out / "document_manifest.json", document_manifest.model_dump())
+    if initial_definition is not None:
+        save_json(out / "initial_agent_definition.json", initial_definition.model_dump())
 
     save_json(out / "requirements.json", requirements.model_dump())
     save_json(out / "groundability_report.json", groundability.model_dump())
