@@ -176,6 +176,15 @@ def generate_agent_definition(
         retrieval_config=retrieval_cfg,
         tools=selected_tools,
         output_contract=AgentResponse.model_json_schema(),
+        citation_requirements=(
+            "Cite exact retrieved source filenames plus page/chunk or CSV row references for every "
+            "factual claim. Never fabricate filenames or citations."
+        ),
+        refusal_policy=(
+            f"Refuse any request matching must_refuse ({'; '.join(requirements.must_refuse[:5])}) "
+            "or lacking documentary support. Set refused=true and sources=[]."
+        ),
+        document_identifiers=doc_filenames,
         must_answer=list(requirements.must_answer),
         must_refuse=list(requirements.must_refuse),
         prompt_strategy=strategy_name,

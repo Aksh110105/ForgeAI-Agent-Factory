@@ -96,6 +96,9 @@
     "title": "AgentResponse",
     "type": "object"
   },
+  "citation_requirements": "Every factual claim must cite an exact retrieved document filename and page/section or CSV row.",
+  "refusal_policy": "Explicitly refuse any request matching must_refuse or lacking retrieved documentary evidence; set refused=true and return an empty sources list.",
+  "document_identifiers": [],
   "must_answer": [
     "annual leave",
     "sick leave",

@@ -1,8 +1,6 @@
 # ForgeAI — The Agent That Builds Agents
 
-**ForgeAI** is an autonomous agent factory that takes a one-paragraph brief plus a folder of documents (`PDF`, `CSV`, `TXT`, `MD`, `JSON`) and unattendedly produces a working, evaluated, self-optimized agent definition (`agent_definition.json`), per-iteration scorecards, iteration logs, and an honest quality report (`REPORT.md`).
-
-Built for the **OceanAI Jr. GenAI Engineer Assignment** with all **9 mandatory core requirements** and **all stretch goals** (Prompt Tournament, Token/Latency Budget Enforcement, Human Checkpoint, Factory vs. Human Baseline, Regression Mode, and Streamlit Web UI).
+**ForgeAI** is an autonomous agent factory engineered for the **OceanAI Jr. GenAI Engineer Assignment**. Given a one-paragraph brief and an unseen folder of documents (`PDF`, `CSV`, `TXT`, `MD`, `JSON`), ForgeAI autonomously interviews the requester, audits documentary groundability, builds a declarative agent definition with strict tool minimization, auto-generates a >=20-case evaluation suite, scores it with a bias-defended judge, applies targeted surgical optimization (≤3 iterations), and ships a runnable chat agent with an honest quality report.
 
 ---
 
@@ -10,74 +8,109 @@ Built for the **OceanAI Jr. GenAI Engineer Assignment** with all **9 mandatory c
 
 ```mermaid
 flowchart LR
-    A[Brief + Docs Folder] --> B[Stage 1: Intake Interviewer\n<=5 Questions + Human Checkpoint]
-    B --> C[Stage 2: Groundability Guard\nFlags Unsupported Topics]
-    C --> D[Stage 3: Agent Generator\n+ 3-Candidate Prompt Tournament]
-    C --> E[Stage 4: Auto Eval Generator\n>=20 Diverse Cases]
-    D --> F[Stage 5: Bias-Defended Judge\nGroundedness / Correctness / Refusal]
+    A[Brief + Unseen Docs Folder] --> B[Stage 1: Intake Interviewer\n<=5 Qs + Optional Human Checkpoint]
+    B --> C[Stage 2: Groundability Guard\n3-State Audit + Page/Chunk Refs]
+    C --> D[Stage 3: Initial Agent Definition\nStrict Tool Minimization + Contract]
+    C --> E[Stage 4: Auto Eval Generator\n>=20 Cases + Provenance + Traps]
+    D --> F[Stage 5: Bias-Defended Judge\n6 Independent Metrics]
     E --> F
-    F --> G[Stage 6: Critic-Optimizer\n<=3 Targeted Fixes + Budget Guard]
+    F --> G[Stage 6: Critic-Optimizer Loop\n<=3 Targeted Fixes + Reversion Guard]
     G -->|Loop <=3x| F
-    G --> H[Stage 7: Honest REPORT.md\n& Committed Artifacts]
-    G --> I[Stage 8: Generic Runner\nCLI / FastAPI / Streamlit UI]
+    G --> H[Stage 7: Reproducible Run Bundle\nManifest + Scorecards + Honest REPORT.md]
+    G --> I[Stage 8: Generic Chat Product\nCLI / FastAPI / Streamlit UI]
 ```
 
 ---
 
-## Quickstart
+## Installation (Windows & Linux)
 
-### 1. Setup Environment
+### Windows (PowerShell)
 ```powershell
 cd D:\Downloads\ForgeAI
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+# Or for exact pinned reproducibility:
+pip install -r requirements-lock.txt
 ```
 
-### 2. Run Unattended on ANY Unseen Brief + Document Folder (Live Review Command)
+### Linux / macOS (Bash)
+```bash
+cd /path/to/ForgeAI
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+# Or for exact pinned reproducibility:
+pip install -r requirements-lock.txt
+```
+
+---
+
+## Environment Variables & Model Providers
+
+Copy `.env.example` to `.env` (`.env` is gitignored — **never commit API keys**):
+
+| Variable | Description | Example |
+| :--- | :--- | :--- |
+| `FORGEAI_PROVIDER` | Execution provider: `local`, `ollama`, or `openai` | `local` |
+| `FORGEAI_BASE_URL` | OpenAI-compatible base URL (`openai` mode) | `https://api.groq.com/openai/v1` |
+| `FORGEAI_MODEL` | Cloud model identifier (`openai` mode) | `llama-3.1-8b-instant` or `gemini-flash-latest` |
+| `FORGEAI_API_KEY` | Primary API key (also falls back to `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`) | *(set locally in `.env`)* |
+| `FORGEAI_OLLAMA_BASE_URL` | Local Ollama OpenAI-compatible URL (`ollama` mode) | `http://localhost:11434/v1` |
+| `FORGEAI_OLLAMA_MODEL` | Installed Ollama model tag (`ollama` mode) | `qwen2.5:3b` |
+
+### Provider Health Check
 ```powershell
-# Offline local engine (zero external cost, deterministic):
+python -m src.cli health --provider local
+python -m src.cli health --provider ollama --model qwen2.5:3b
+python -m src.cli health --provider openai --model gemini-flash-latest
+```
+
+---
+
+## Running ForgeAI
+
+### 1. Unattended Pipeline Run (Live Review Command)
+```powershell
+# Standard mandatory Critic-Optimizer flow (Prompt Tournament OFF by default):
 python -m src.cli run `
-  --brief "I need an assistant that answers HR policy questions for shore staff." `
-  --docs demos/demo1/docs `
+  --brief "Your unseen one-paragraph brief here..." `
+  --docs path/to/unseen_docs `
   --out runs/review_run `
+  --preserve-runs `
   --provider local
 
-# Live local small open model via Ollama (e.g. ollama pull qwen2.5:3b):
+# With a live OpenAI-compatible model (Groq / Gemini / OpenRouter):
 python -m src.cli run `
-  --brief "Your unseen brief here..." `
+  --brief "Your unseen one-paragraph brief here..." `
   --docs path/to/unseen_docs `
-  --out runs/review_ollama `
-  --provider ollama `
-  --model qwen2.5:3b
-
-# Live OpenAI-compatible API (Groq / OpenRouter / Gemini OpenAI-compat):
-# Copy .env.example to .env and set FORGEAI_API_KEY & FORGEAI_BASE_URL
-python -m src.cli run `
-  --brief "Your unseen brief here..." `
-  --docs path/to/unseen_docs `
-  --out runs/review_api `
+  --out runs/review_live `
+  --preserve-runs `
   --provider openai `
-  --model llama-3.1-8b-instant
+  --max-tokens 25000
+
+# With interactive Intake Interview (<=5 Qs) + Human Checkpoint + optional Prompt Tournament:
+python -m src.cli run `
+  --brief-file demos/demo1/brief.txt `
+  --docs demos/demo1/docs `
+  --out runs/interactive_demo1 `
+  --preserve-runs `
+  --interactive --human-checkpoint --tournament
 ```
 
-Add `--interactive --human-checkpoint` to enable the CLI intake interview (at most 5 questions) and interactive requirements approval/edit checkpoint.
-
-### 3. Chat With Any Generated Agent Definition
+### 2. Runnable Chat Interfaces & Regression Mode
 ```powershell
-# Interactive CLI Chat Runner
+# Interactive CLI Chat Runner (loads ANY agent_definition.json)
 python -m src.cli chat --definition demos/demo1/agent_definition.json --docs demos/demo1/docs
 python -m src.cli chat --definition demos/demo2/agent_definition.json --docs demos/demo2/docs
 
-# FastAPI REST Server (POST /chat, GET /definition, POST /reload)
-uvicorn src.runner:app --reload
+# FastAPI REST Server (Swagger UI at http://127.0.0.1:8000/docs)
+uvicorn src.runner:app --host 127.0.0.1 --port 8000
 
-# Streamlit Web UI (Factory + Chat Runner + Regression Mode)
+# Streamlit Web UI (http://localhost:8501)
 streamlit run streamlit_app.py
-```
 
-### 4. Regression Mode (After Documents Change)
-```powershell
+# Regression Mode (rerun old evals after documents change)
 python -m src.cli regress `
   --eval-set demos/demo1/eval_set.yaml `
   --baseline demos/demo1/scorecard_iter0.yaml `
@@ -86,56 +119,28 @@ python -m src.cli regress `
   --out runs/regression_report.md
 ```
 
-### 5. Run Tests
+### 3. Automated Tests (39 Unit, Integration & Adversarial Stress Tests)
 ```powershell
 pytest -v
 ```
 
 ---
 
-## Committed End-to-End Demonstrations
+## Committed End-to-End Demonstrations (Deterministic Mode)
 
-| Demo | Domain & Corpus | Selected Tools | Prompt Tournament Gain | Final Retained Pass Rate | Artifacts |
+Both committed primary demos execute the **standard mandatory Critic–Optimizer loop** (`enable_tournament=False`) with `0` fabricated LLM tokens and full SHA-256 document manifests:
+
+| Demo | Corpus | Selected Tools | Iter 0 -> Retained Final | Human Baseline | Honest Remaining Failures |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| **Demo 1** | Shore Staff HR Policy (`3 PDFs`: Leave, Benefits, Remote Work) | `none` *(no `weather_api` / `csv_lookup`)* | `73.9%` -> `95.7%` | **95.7%** (22/23) vs. **56.5%** Human Baseline | `demos/demo1/` |
-| **Demo 2** | Ship Spares Procurement (`spares_catalogue.csv` + `2 PDFs`) | `csv_lookup`, `calculator` *(no `weather_api`)* | `77.3%` -> `95.5%` | **95.5%** (21/22) | `demos/demo2/` |
+| **Demo 1 — HR Policy Assistant** (`demos/demo1/`) | 3 HR Policy PDFs | `[]` *(no `weather_api` / `csv_lookup` / `date_tool`)* | **83.3% -> 95.8%** (+12.5% in Iter 1) | 66.7% | 1 ambiguous case (`Q18`) |
+| **Demo 2 — Ship Spares Procurement** (`demos/demo2/`) | `spares_catalogue.csv` + 2 PDFs | `['csv_lookup', 'calculator']` *(no `weather_api`)* | **91.7% -> 95.8%** (+4.2% in Iter 1; Iter 3 regression reverted) | — | 1 false-refusal trap fact detail (`Q15`) |
+| **3rd Unseen Corpus — Bunker Fuel & PSC** (`demos/stress_corpus/`) | 2 Maritime Compliance Docs | `[]` | Verified in pytest (`test_17`) + live-model check | — | See `demos/stress_corpus/` |
 
-Both demos commit full evidence: `brief.txt`, `requirements.json`, `groundability_report.json`, `agent_definition.json`, `eval_set.yaml`, `prompt_tournament.json`, `scorecard_iter*.yaml`, `iteration_logs.md`, and an honest `REPORT.md` detailing unresolved edge-case failures.
+Every run directory records: `run_config.json`, `document_manifest.json` (SHA-256 hashes), `brief.txt`, `requirements.json`, `groundability_report.json`, `agent_definition.json`, `eval_set.yaml`, `scorecard_iter*.yaml`, `iteration_logs.md`, and `REPORT.md`.
 
 ---
 
-## Repository Layout
-
-```text
-ForgeAI/
-├── src/
-│   ├── schemas.py          # Pydantic data contracts across all stages
-│   ├── llm_client.py       # Provider-agnostic client (local / Ollama / OpenAI-compat) + cache + budget guard
-│   ├── retriever.py        # PDF/CSV/TXT/MD/JSON loader + Hybrid BM25/TF-IDF retriever
-│   ├── intake_agent.py     # Stage 1: Intake Interviewer (<=5 Qs) + Human Checkpoint
-│   ├── groundability.py    # Stage 2: Groundability Guard
-│   ├── agent_generator.py  # Stage 3: Agent Definition Generator + Prompt Tournament
-│   ├── eval_generator.py   # Stage 4: Auto Eval Set Generator (>=20 cases)
-│   ├── agent_runtime.py    # Generic agent execution engine (retrieval + sandboxed tools)
-│   ├── judge.py            # Stage 5: Bias-defended Automated Judge
-│   ├── critic.py           # Stage 6: Critic-Optimizer Loop (<=3 iterations + early stopping)
-│   ├── reporter.py         # Stage 7: Honest REPORT.md & YAML/JSON/MD artifact writer
-│   ├── factory.py          # End-to-end pipeline orchestrator
-│   ├── regression.py       # Stretch Goal: Regression Mode
-│   ├── runner.py           # Stage 8: FastAPI generic chat runner
-│   ├── cli.py              # Unified CLI (run / chat / regress)
-│   └── tools/              # Tool registry (csv_lookup, calculator, weather_api, date_tool)
-├── prompts/                # Committed prompt templates & synthetic doc prompts
-├── demos/
-│   ├── demo1/              # HR Policy Assistant (docs + full committed run + human baseline)
-│   └── demo2/              # Ship Spares Procurement Assistant (docs + full committed run)
-├── scripts/
-│   └── generate_demo_assets.py
-├── tests/                  # Unit & E2E pytest suite
-├── streamlit_app.py        # Stretch Goal: Streamlit Web UI
-├── Dockerfile
-├── .github/workflows/ci.yml
-├── agent_definition.json
-├── REPORT.md
-└── requirements.txt
-```
+## Honest Technical Limitations
+- **Lexical retrieval ceiling:** Pure-Python Hybrid BM25 + TF-IDF avoids heavy vector databases and works offline with zero dependencies, but under-specified queries without overlapping policy vocabulary can miss semantically paraphrased sections.
+- **Deterministic vs. live small-model variance:** Deterministic local mode guarantees reproducible CI and orchestration verification (`0` LLM tokens), while live small open models can still drop occasional JSON fields or nuance (mitigated via `extract_json`, untrusted-doc delimiters, and non-overridable deterministic grounding/citation/refusal scoring).
+- **Local Ollama hardware trade-off:** Running a 3B+ model locally on CPU-only laptops with limited free RAM is substantially slower than cloud OpenAI-compatible inference (Groq / Gemini).

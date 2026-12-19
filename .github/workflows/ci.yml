@@ -18,8 +18,8 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Run pytest suite
+      - name: Run full pytest suite (unit + integration + 16 stress scenarios)
         run: pytest -v
-      - name: Validate committed agent definitions
+      - name: Validate committed demo artifacts and manifests
         run: |
-          python -c "import json; from src.schemas import AgentDefinition; [AgentDefinition.model_validate(json.loads(open(p).read())) for p in ['agent_definition.json', 'demos/demo1/agent_definition.json', 'demos/demo2/agent_definition.json']]"
+          python -c "import json; from src.schemas import AgentDefinition, DocumentManifest, RunConfig; [AgentDefinition.model_validate(json.loads(open(p).read())) for p in ['agent_definition.json', 'demos/demo1/agent_definition.json', 'demos/demo2/agent_definition.json']]; [RunConfig.model_validate(json.loads(open(p).read())) for p in ['demos/demo1/run_config.json', 'demos/demo2/run_config.json']]; [DocumentManifest.model_validate(json.loads(open(p).read())) for p in ['demos/demo1/document_manifest.json', 'demos/demo2/document_manifest.json']]"

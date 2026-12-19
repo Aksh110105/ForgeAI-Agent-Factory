@@ -268,15 +268,15 @@ def main() -> None:
     build_demo2_procurement_docs(demo2_dir / "docs")
     print("[Assets] Synthesized Demo 1 (3 HR PDFs) and Demo 2 (CSV + 2 Procurement PDFs).")
 
-    # 2. Run Demo 1 — HR Policy Assistant
+    # 2. Run Demo 1 — HR Policy Assistant (standard mandatory Critic-Optimizer flow; Prompt Tournament OFF by default)
     brief1 = "I need an assistant that answers HR policy questions for shore staff."
     res1 = run_factory(
         brief=brief1,
         docs_dir=demo1_dir / "docs",
         output_dir=demo1_dir,
         provider="local",
-        enable_tournament=True,
-        min_eval_cases=22,
+        enable_tournament=False,
+        min_eval_cases=24,
     )
 
     # Evaluate Human Baseline on Demo 1's exact auto-generated eval set (Stretch Goal)
@@ -288,7 +288,7 @@ def main() -> None:
         docs_dir=demo1_dir / "docs",
         iteration=0,
     )
-    factory_sc = res1.scorecards[-1]
+    factory_sc = res1.retained_scorecard
 
     f_only = [
         fc.test_id
@@ -305,12 +305,14 @@ def main() -> None:
             "pass_rate": factory_sc.pass_rate,
             "groundedness_rate": factory_sc.groundedness_rate,
             "correctness_rate": factory_sc.correctness_rate,
+            "citation_validity_rate": factory_sc.citation_validity_rate,
             "refusal_accuracy": factory_sc.refusal_accuracy,
         },
         "human": {
             "pass_rate": human_sc.pass_rate,
             "groundedness_rate": human_sc.groundedness_rate,
             "correctness_rate": human_sc.correctness_rate,
+            "citation_validity_rate": human_sc.citation_validity_rate,
             "refusal_accuracy": human_sc.refusal_accuracy,
         },
         "factory_wins_note": (
@@ -332,19 +334,23 @@ def main() -> None:
         eval_set=res1.eval_set,
         scorecards=res1.scorecards,
         logs=res1.iteration_logs,
-        tournament=res1.tournament,
+        tournament=res1.tournament or None,
         budget_state=res1.budget_state,
         baseline_comparison=baseline_comp,
-        provider_label="local-deterministic",
+        provider_label="deterministic_local",
+        run_config=res1.run_config,
+        document_manifest=res1.document_manifest,
     )
+    # Remove any stale prompt_tournament.json from earlier tournament-enabled runs
+    (demo1_dir / "prompt_tournament.json").unlink(missing_ok=True)
 
     print(
         f"[Demo 1 - HR] Tools={res1.final_definition.tools} | "
-        f"Iter0={res1.scorecards[0].pass_rate:.1%} -> Final={factory_sc.pass_rate:.1%} "
-        f"(Human Baseline={human_sc.pass_rate:.1%})"
+        f"Iter0={res1.scorecards[0].pass_rate:.1%} -> Retained(Iter {factory_sc.iteration})={factory_sc.pass_rate:.1%} "
+        f"(Human Baseline={human_sc.pass_rate:.1%}, LLM tokens={res1.budget_state.tokens_used})"
     )
 
-    # 3. Run Demo 2 — Ship Spares Procurement Assistant
+    # 3. Run Demo 2 — Ship Spares Procurement Assistant (standard mandatory Critic-Optimizer flow)
     brief2 = (
         "Build an agent that helps query the ship spares catalogue and vendor data, "
         "including unit cost calculations and lead times."
@@ -354,13 +360,15 @@ def main() -> None:
         docs_dir=demo2_dir / "docs",
         output_dir=demo2_dir,
         provider="local",
-        enable_tournament=True,
-        min_eval_cases=22,
+        enable_tournament=False,
+        min_eval_cases=24,
     )
-    sc2 = res2.scorecards[-1]
+    (demo2_dir / "prompt_tournament.json").unlink(missing_ok=True)
+    sc2 = res2.retained_scorecard
     print(
         f"[Demo 2 - Procurement] Tools={res2.final_definition.tools} | "
-        f"Iter0={res2.scorecards[0].pass_rate:.1%} -> Final={sc2.pass_rate:.1%}"
+        f"Iter0={res2.scorecards[0].pass_rate:.1%} -> Retained(Iter {sc2.iteration})={sc2.pass_rate:.1%} "
+        f"(LLM tokens={res2.budget_state.tokens_used})"
     )
 
     # 4. Copy default root agent_definition.json and root summary REPORT.md

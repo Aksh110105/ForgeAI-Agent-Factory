@@ -1,12 +1,12 @@
 """Provider-agnostic LLM client for ForgeAI.
 
-Supports:
-- ``ollama``: Local open models via Ollama's OpenAI-compatible API.
-- ``openai``: Any OpenAI-compatible endpoint (Groq, OpenRouter, Gemini, OpenAI, Together).
-- ``local``: Zero-network deterministic mode (used for offline testing & CI).
+Cleanly separates three execution modes:
+- ``local``: Deterministic offline engine (no external LLM calls; reports 0 LLM tokens).
+- ``ollama``: Local open models via Ollama's OpenAI-compatible API (e.g. ``qwen2.5:3b``).
+- ``openai``: Any OpenAI-compatible cloud provider (Groq, Gemini OpenAI-compat, OpenRouter, OpenAI).
 
-Includes SHA-256 disk caching, token/latency budget accounting, and resilient JSON parsing
-tuned for small open models.
+Includes strict configuration validation, non-crashing endpoint/model health checks,
+SHA-256 disk caching, token/latency budget accounting, and resilient JSON parsing.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import os
 import re
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 from dotenv import load_dotenv
@@ -26,38 +26,76 @@ from src.schemas import BudgetConfig, BudgetState
 
 load_dotenv()
 
+VALID_PROVIDERS = ("local", "ollama", "openai")
+
+PROVIDER_DEFAULTS: Dict[str, Dict[str, str]] = {
+    "local": {
+        "model": "",
+        "base_url": "",
+        "label": "Deterministic Local Engine (No External LLM)",
+    },
+    "ollama": {
+        "model": "qwen2.5:3b",
+        "base_url": "http://localhost:11434/v1",
+        "label": "Ollama (Local Open Model)",
+    },
+    "openai": {
+        "model": "llama-3.1-8b-instant",
+        "base_url": "https://api.groq.com/openai/v1",
+        "label": "Cloud OpenAI-Compatible API (Groq / Gemini / OpenRouter / OpenAI)",
+    },
+}
+
+CLOUD_PRESETS: Dict[str, Dict[str, str]] = {
+    "Groq": {
+        "base_url": "https://api.groq.com/openai/v1",
+        "model": "llama-3.1-8b-instant",
+        "env_var": "GROQ_API_KEY",
+    },
+    "Gemini (OpenAI-compat)": {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "model": "gemini-flash-latest",
+        "env_var": "GEMINI_API_KEY",
+    },
+    "OpenRouter": {
+        "base_url": "https://openrouter.ai/api/v1",
+        "model": "meta-llama/llama-3.1-8b-instruct:free",
+        "env_var": "OPENROUTER_API_KEY",
+    },
+    "Custom OpenAI-Compatible": {
+        "base_url": "https://api.openai.com/v1",
+        "model": "gpt-4o-mini",
+        "env_var": "OPENAI_API_KEY",
+    },
+}
+
 
 def estimate_tokens(text: str) -> int:
-    """Rough token count heuristic (~4 chars/token) when provider omits usage."""
+    """Rough token count heuristic (~4 chars/token) when a live provider omits usage."""
     if not text:
         return 0
     return max(1, len(text) // 4)
 
 
 def extract_json(text: str) -> Optional[Any]:
-    """Robustly extract JSON object/array from imperfect small-model outputs."""
+    """Robustly extract a JSON object/array from imperfect small-model outputs."""
     if not text:
         return None
     cleaned = text.strip()
-    # Strip markdown code fences
     fence_match = re.search(r"```(?:json)?\s*([\s\S]*?)```", cleaned, re.IGNORECASE)
     if fence_match:
         cleaned = fence_match.group(1).strip()
 
-    # Try direct parse
-    for candidate in [cleaned]:
-        try:
-            return json.loads(candidate)
-        except json.JSONDecodeError:
-            pass
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        pass
 
-    # Find first {...} or [...]
     for open_ch, close_ch in [("{", "}"), ("[", "]")]:
         start = cleaned.find(open_ch)
         end = cleaned.rfind(close_ch)
         if start != -1 and end != -1 and end > start:
             snippet = cleaned[start : end + 1]
-            # Remove trailing commas before } or ]
             snippet = re.sub(r",\s*([}\]])", r"\1", snippet)
             try:
                 return json.loads(snippet)
@@ -66,12 +104,34 @@ def extract_json(text: str) -> Optional[Any]:
     return None
 
 
+def _resolve_api_key_from_env(base_url: str) -> str:
+    """Read API key strictly from environment variables (never hardcoded or logged)."""
+    if os.getenv("FORGEAI_API_KEY"):
+        return os.getenv("FORGEAI_API_KEY", "").strip()
+    low = base_url.lower()
+    if "groq.com" in low and os.getenv("GROQ_API_KEY"):
+        return os.getenv("GROQ_API_KEY", "").strip()
+    if "googleapis.com" in low and os.getenv("GEMINI_API_KEY"):
+        return os.getenv("GEMINI_API_KEY", "").strip()
+    if "openrouter.ai" in low and os.getenv("OPENROUTER_API_KEY"):
+        return os.getenv("OPENROUTER_API_KEY", "").strip()
+    for var in ("GROQ_API_KEY", "GEMINI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_API_KEY"):
+        val = os.getenv(var, "").strip()
+        if val:
+            return val
+    return ""
+
+
 class BudgetExceededError(RuntimeError):
-    """Raised when a run exceeds its configured token or wall-clock latency budget."""
+    """Raised when a live run exceeds its configured token or wall-clock latency budget."""
+
+
+class InvalidProviderConfigError(ValueError):
+    """Raised when provider/model/endpoint/credentials configuration is invalid."""
 
 
 class LLMClient:
-    """Unified chat-completion client with caching and budget enforcement."""
+    """Unified chat-completion client with validation, health checks, caching, and budget guard."""
 
     def __init__(
         self,
@@ -81,26 +141,42 @@ class LLMClient:
         model: Optional[str] = None,
         cache_dir: Optional[Path] = None,
         budget: Optional[BudgetConfig] = None,
-        timeout: float = 60.0,
+        timeout: float = 45.0,
     ) -> None:
-        self.provider = (provider or os.getenv("FORGEAI_PROVIDER", "local")).strip().lower()
-        self.model = model or os.getenv("FORGEAI_MODEL") or (
-            "qwen2.5:3b" if self.provider == "ollama" else "llama-3.1-8b-instant"
-        )
-        default_url = (
-            "http://localhost:11434/v1"
-            if self.provider == "ollama"
-            else "https://api.groq.com/openai/v1"
-        )
-        self.base_url = (base_url or os.getenv("FORGEAI_BASE_URL") or default_url).rstrip("/")
-        self.api_key = api_key or os.getenv("FORGEAI_API_KEY") or ("ollama" if self.provider == "ollama" else "")
+        raw_provider = (provider or os.getenv("FORGEAI_PROVIDER", "local")).strip().lower()
+        if raw_provider not in VALID_PROVIDERS:
+            raise InvalidProviderConfigError(
+                f"Unsupported provider '{raw_provider}'. Choose one of: {', '.join(VALID_PROVIDERS)}."
+            )
+        self.provider = raw_provider
         self.timeout = timeout
         self.budget = budget or BudgetConfig()
-        self.state = BudgetState()
+        self.state = BudgetState(execution_mode=self.execution_mode)
         self._start_time = time.monotonic()
 
+        if self.provider == "local":
+            # Strictly separate deterministic local mode from generative model identifiers
+            self.model = None
+            self.base_url = ""
+            self.api_key = ""
+        elif self.provider == "ollama":
+            self.model = (model or os.getenv("FORGEAI_OLLAMA_MODEL") or PROVIDER_DEFAULTS["ollama"]["model"]).strip()
+            self.base_url = (
+                base_url or os.getenv("FORGEAI_OLLAMA_BASE_URL") or PROVIDER_DEFAULTS["ollama"]["base_url"]
+            ).strip().rstrip("/")
+            self.api_key = "ollama"
+        else:
+            env_base = os.getenv("FORGEAI_BASE_URL", "").strip()
+            self.base_url = (base_url or env_base or PROVIDER_DEFAULTS["openai"]["base_url"]).strip().rstrip("/")
+            env_model = os.getenv("FORGEAI_MODEL", "").strip()
+            default_cloud_model = (
+                "gemini-flash-latest" if "googleapis.com" in self.base_url.lower() else PROVIDER_DEFAULTS["openai"]["model"]
+            )
+            self.model = (model or env_model or default_cloud_model).strip()
+            self.api_key = (api_key or _resolve_api_key_from_env(self.base_url)).strip()
+
         self.cache_path: Optional[Path] = None
-        if cache_dir is not None:
+        if cache_dir is not None and self.is_live:
             cache_dir.mkdir(parents=True, exist_ok=True)
             self.cache_path = cache_dir / "llm_cache.json"
             self._cache: Dict[str, str] = self._load_cache()
@@ -109,8 +185,179 @@ class LLMClient:
 
     @property
     def is_live(self) -> bool:
-        """True when configured to call a live model (Ollama or OpenAI-compatible API)."""
+        """True when configured to call a live generative model (Ollama or Cloud API)."""
         return self.provider in {"ollama", "openai"}
+
+    @property
+    def execution_mode(self) -> str:
+        return "deterministic_local" if not self.is_live else f"live_{self.provider}"
+
+    @property
+    def has_api_key(self) -> bool:
+        return bool(self.api_key) if self.provider == "openai" else True
+
+    def validate_config(self) -> Tuple[bool, str]:
+        """Validate provider/model/endpoint/credential combination without making network calls."""
+        if self.provider == "local":
+            return True, "Deterministic local mode configured (no external LLM calls)."
+
+        if not self.model:
+            return False, f"Provider '{self.provider}' requires a non-empty model identifier."
+
+        if not self.base_url.startswith(("http://", "https://")):
+            return False, f"Invalid base URL '{self.base_url}'. Must start with http:// or https://."
+
+        if self.provider == "ollama":
+            # Guard against accidentally passing a cloud-only identifier to Ollama
+            if self.model.startswith(("gpt-", "gemini-", "claude-")):
+                return (
+                    False,
+                    f"Model '{self.model}' looks like a cloud model, not a local Ollama tag (e.g. 'qwen2.5:3b' or 'llama3.2:3b').",
+                )
+            return True, f"Ollama configuration valid ({self.model} @ {self.base_url})."
+
+        # Cloud OpenAI-compatible provider
+        if not self.api_key:
+            return (
+                False,
+                "Missing API key. Set FORGEAI_API_KEY (or GROQ_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY) "
+                "in your local .env file or environment variables.",
+            )
+        if ":" in self.model and not ("openrouter.ai" in self.base_url.lower()):
+            return (
+                False,
+                f"Model '{self.model}' looks like an Ollama tag. Use a cloud model ID (e.g. 'llama-3.1-8b-instant' or 'gemini-2.0-flash').",
+            )
+        return True, f"Cloud configuration valid ({self.model} @ {self.base_url})."
+
+    def health_check(self, timeout: float = 6.0) -> Dict[str, Any]:
+        """Safely probe the configured provider/endpoint/model without crashing the app."""
+        valid, msg = self.validate_config()
+        if not valid:
+            return {
+                "ok": False,
+                "provider": self.provider,
+                "model": self.model or "none (deterministic)",
+                "endpoint": self.base_url or "local-in-process",
+                "status": "invalid_config",
+                "message": msg,
+            }
+
+        if self.provider == "local":
+            return {
+                "ok": True,
+                "provider": "local",
+                "model": "none (deterministic)",
+                "endpoint": "local-in-process",
+                "status": "ready",
+                "message": "Deterministic offline engine ready (0 external LLM tokens).",
+            }
+
+        if self.provider == "ollama":
+            ollama_root = re.sub(r"/v1/?$", "", self.base_url)
+            try:
+                with httpx.Client(timeout=timeout) as client:
+                    resp = client.get(f"{ollama_root}/api/tags")
+                    resp.raise_for_status()
+                    models = [m.get("name", "") for m in resp.json().get("models", [])]
+                if not models:
+                    return {
+                        "ok": False,
+                        "provider": "ollama",
+                        "model": self.model,
+                        "endpoint": self.base_url,
+                        "status": "no_models_installed",
+                        "message": f"Ollama is running, but no models are pulled yet. Run: ollama pull {self.model}",
+                        "available_models": [],
+                    }
+                matched = any(m == self.model or m.startswith(f"{self.model}:") for m in models)
+                if not matched:
+                    return {
+                        "ok": False,
+                        "provider": "ollama",
+                        "model": self.model,
+                        "endpoint": self.base_url,
+                        "status": "model_not_found",
+                        "message": f"Ollama is running, but '{self.model}' is not installed. Available: {', '.join(models[:6])}",
+                        "available_models": models,
+                    }
+                return {
+                    "ok": True,
+                    "provider": "ollama",
+                    "model": self.model,
+                    "endpoint": self.base_url,
+                    "status": "connected",
+                    "message": f"Connected to Ollama with local model '{self.model}'.",
+                    "available_models": models,
+                }
+            except Exception as exc:
+                return {
+                    "ok": False,
+                    "provider": "ollama",
+                    "model": self.model,
+                    "endpoint": self.base_url,
+                    "status": "unreachable",
+                    "message": f"Ollama server not reachable at {ollama_root}: {exc}",
+                }
+
+        # Cloud OpenAI-compatible provider check (never exposes API key)
+        headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+        try:
+            with httpx.Client(timeout=timeout) as client:
+                resp = client.get(f"{self.base_url}/models", headers=headers)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    model_ids = [
+                        m.get("id", "").replace("models/", "")
+                        for m in (data.get("data") or [])
+                        if isinstance(m, dict)
+                    ]
+                    if model_ids and self.model not in model_ids and f"models/{self.model}" not in model_ids:
+                        return {
+                            "ok": False,
+                            "provider": "openai",
+                            "model": self.model,
+                            "endpoint": self.base_url,
+                            "status": "model_not_found",
+                            "message": (
+                                f"Endpoint reachable, but model '{self.model}' was not listed. "
+                                f"Sample available models: {', '.join(model_ids[:5])}"
+                            ),
+                        }
+                    return {
+                        "ok": True,
+                        "provider": "openai",
+                        "model": self.model,
+                        "endpoint": self.base_url,
+                        "status": "connected",
+                        "message": f"Connected to {self.base_url} with model '{self.model}'.",
+                    }
+                if resp.status_code in {401, 403}:
+                    return {
+                        "ok": False,
+                        "provider": "openai",
+                        "model": self.model,
+                        "endpoint": self.base_url,
+                        "status": "auth_failed",
+                        "message": f"Authentication failed (HTTP {resp.status_code}). Check your API key in local .env.",
+                    }
+                return {
+                    "ok": False,
+                    "provider": "openai",
+                    "model": self.model,
+                    "endpoint": self.base_url,
+                    "status": f"http_{resp.status_code}",
+                    "message": f"Endpoint returned HTTP {resp.status_code}: {resp.text[:180]}",
+                }
+        except Exception as exc:
+            return {
+                "ok": False,
+                "provider": "openai",
+                "model": self.model,
+                "endpoint": self.base_url,
+                "status": "unreachable",
+                "message": f"Cloud endpoint unreachable ({self.base_url}): {exc}",
+            }
 
     def _load_cache(self) -> Dict[str, str]:
         if self.cache_path and self.cache_path.exists():
@@ -155,10 +402,10 @@ class LLMClient:
             raise BudgetExceededError(self.state.stop_reason)
 
     def record_local_usage(self, prompt_text: str, output_text: str, latency_ms: float = 0.0) -> None:
-        """Account for local deterministic operations in the shared budget state."""
-        self.state.tokens_used += estimate_tokens(prompt_text) + estimate_tokens(output_text)
+        """Record a deterministic local operation WITHOUT fabricating LLM token counts."""
+        _ = (prompt_text, output_text, latency_ms)
+        self.state.deterministic_ops += 1
         self.state.elapsed_seconds = round(time.monotonic() - self._start_time, 3)
-        self.state.llm_calls += 1
 
     def chat(
         self,
@@ -168,9 +415,13 @@ class LLMClient:
         max_tokens: int = 1200,
         json_mode: bool = False,
     ) -> Optional[str]:
-        """Call the configured LLM, or return None in ``local`` offline mode."""
+        """Call the configured live LLM, or return None in ``local`` deterministic mode."""
         if not self.is_live:
             return None
+
+        valid, msg = self.validate_config()
+        if not valid:
+            raise InvalidProviderConfigError(msg)
 
         self.check_budget()
         messages = [
@@ -194,14 +445,12 @@ class LLMClient:
         if json_mode and self.provider == "openai":
             body["response_format"] = {"type": "json_object"}
 
-        t0 = time.monotonic()
         try:
             with httpx.Client(timeout=self.timeout) as client:
                 resp = client.post(f"{self.base_url}/chat/completions", headers=headers, json=body)
                 resp.raise_for_status()
                 data = resp.json()
         except Exception as exc:
-            # Graceful degradation: let callers fall back to deterministic logic if desired
             raise RuntimeError(f"LLM call failed ({self.provider}/{self.model}): {exc}") from exc
 
         content = data["choices"][0]["message"]["content"]
@@ -212,7 +461,6 @@ class LLMClient:
         self.state.tokens_used += int(tokens)
         self.state.llm_calls += 1
         self.state.elapsed_seconds = round(time.monotonic() - self._start_time, 3)
-        _ = (time.monotonic() - t0) * 1000.0
 
         self._cache[key] = content
         self._save_cache()

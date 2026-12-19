@@ -19,6 +19,8 @@ class Requirements(BaseModel):
     audience: str = Field(..., min_length=2)
     tone: str = Field(..., min_length=2)
     must_answer: List[str] = Field(default_factory=list)
+    original_must_answer: List[str] = Field(default_factory=list)
+    unsupported_must_answer: List[str] = Field(default_factory=list)
     must_refuse: List[str] = Field(default_factory=list)
     clarifying_questions: List[str] = Field(default_factory=list, max_length=5)
     qa_pairs: List[QAPair] = Field(default_factory=list)
@@ -28,10 +30,14 @@ class Requirements(BaseModel):
 class TopicGrounding(BaseModel):
     """Grounding check result for a single must-answer topic."""
     topic: str
+    status: Literal["supported", "partially_supported", "unsupported"] = "supported"
     supported: bool
     confidence: float = Field(..., ge=0.0, le=1.0)
+    document: Optional[str] = None
+    page_or_chunk_refs: List[str] = Field(default_factory=list)
     evidence_sources: List[str] = Field(default_factory=list)
     evidence_snippets: List[str] = Field(default_factory=list)
+    recommended_action: str = "proceed"
     reason: str = ""
 
 
@@ -39,6 +45,7 @@ class GroundabilityReport(BaseModel):
     """Output of the Groundability Guard (Stage 2)."""
     is_groundable: bool
     supported_topics: List[str] = Field(default_factory=list)
+    partially_supported_topics: List[str] = Field(default_factory=list)
     unsupported_topics: List[str] = Field(default_factory=list)
     issues: List[str] = Field(default_factory=list)
     topic_details: List[TopicGrounding] = Field(default_factory=list)
@@ -84,6 +91,14 @@ class AgentDefinition(BaseModel):
     output_contract: Dict[str, Any] = Field(
         default_factory=lambda: AgentResponse.model_json_schema()
     )
+    citation_requirements: str = (
+        "Every factual claim must cite an exact retrieved document filename and page/section or CSV row."
+    )
+    refusal_policy: str = (
+        "Explicitly refuse any request matching must_refuse or lacking retrieved documentary evidence; "
+        "set refused=true and return an empty sources list."
+    )
+    document_identifiers: List[str] = Field(default_factory=list)
     must_answer: List[str] = Field(default_factory=list)
     must_refuse: List[str] = Field(default_factory=list)
     prompt_strategy: str = "default"
@@ -99,8 +114,16 @@ class TestCase(BaseModel):
     expected_sources: List[str] = Field(default_factory=list)
     expected_facts: List[str] = Field(default_factory=list)
     should_refuse: bool = False
-    category: Literal["answerable", "out_of_scope", "ambiguous", "multi_doc", "tool_use"] = "answerable"
+    category: Literal[
+        "answerable",
+        "out_of_scope",
+        "ambiguous",
+        "multi_doc",
+        "tool_use",
+        "false_refusal_trap",
+    ] = "answerable"
     difficulty: Literal["easy", "medium", "hard"] = "medium"
+    provenance: Dict[str, Any] = Field(default_factory=dict)
 
 
 class CaseEvaluation(BaseModel):
@@ -115,6 +138,7 @@ class CaseEvaluation(BaseModel):
     tool_calls: List[ToolCallRecord] = Field(default_factory=list)
     grounded: bool
     correct: bool
+    citation_valid: bool = True
     refusal_ok: bool
     schema_ok: bool = True
     passed: bool
@@ -140,56 +164,101 @@ class Scorecard(BaseModel):
     pass_rate: float
     groundedness_rate: float
     correctness_rate: float
+    citation_validity_rate: float = 1.0
     refusal_accuracy: float
     schema_compliance_rate: float
     failure_breakdown: Dict[str, int] = Field(default_factory=dict)
     cases: List[CaseEvaluation] = Field(default_factory=list)
     tokens_used: int = 0
     latency_ms: float = 0.0
+    execution_mode: str = "local"
 
 
 class IterationLogEntry(BaseModel):
     """Audit record for a single Critic-Optimizer iteration (Stage 6)."""
     iteration: int
     target_category: str
+    original_failure: str = ""
+    diagnosis: str = ""
     change_description: str
     rationale: str
     failures_addressed: List[str] = Field(default_factory=list)
     score_before: float
     score_after: float
     delta: float
+    retained: bool = True
+    decision: Literal["retained", "reverted", "stopped"] = "retained"
     tokens_used: int = 0
     latency_ms: float = 0.0
 
 
 class TournamentCandidate(BaseModel):
-    """Prompt tournament candidate evaluation summary (Stretch Goal)."""
+    """Prompt tournament candidate evaluation summary (Optional Stretch Goal)."""
     name: str
     strategy: str
     system_prompt: str
     pass_rate: float
     groundedness_rate: float
     correctness_rate: float
+    citation_validity_rate: float = 1.0
     refusal_accuracy: float
     passed_cases: int
     total_cases: int
 
 
 class BudgetConfig(BaseModel):
-    """Token and latency budget controls for early stopping (Stretch Goal)."""
-    max_tokens: int = 120_000
-    max_latency_seconds: float = 300.0
-    max_iterations: int = 3
-    min_improvement_delta: float = 0.01
+    """Token and latency budget controls for early stopping."""
+    max_tokens: int = Field(default=25_000, ge=500, le=500_000)
+    max_latency_seconds: float = Field(default=180.0, ge=5.0, le=1800.0)
+    max_iterations: int = Field(default=3, ge=1, le=3)
+    min_improvement_delta: float = Field(default=0.01, ge=0.0, le=0.5)
 
 
 class BudgetState(BaseModel):
     """Live tracking of tokens and elapsed wall time across a factory run."""
+    execution_mode: str = "local"
     tokens_used: int = 0
     elapsed_seconds: float = 0.0
     llm_calls: int = 0
+    deterministic_ops: int = 0
     stopped_early: bool = False
     stop_reason: Optional[str] = None
+
+
+class DocumentManifestEntry(BaseModel):
+    """Hash and ingestion provenance for a single input document."""
+    filename: str
+    relative_path: str
+    doc_type: str
+    size_bytes: int
+    sha256: str
+    status: Literal["loaded", "duplicate_skipped", "empty_skipped", "parse_error"] = "loaded"
+    pages_or_rows: int = 0
+    note: str = ""
+
+
+class DocumentManifest(BaseModel):
+    """Complete input document manifest for reproducible runs."""
+    docs_dir: str
+    total_files_scanned: int
+    loaded_count: int
+    skipped_count: int
+    entries: List[DocumentManifestEntry] = Field(default_factory=list)
+
+
+class RunConfig(BaseModel):
+    """Immutable configuration snapshot recorded with every ForgeAI run."""
+    run_id: str
+    timestamp_utc: str
+    provider: str
+    model: Optional[str] = None
+    base_url: Optional[str] = None
+    execution_mode: str
+    enable_tournament: bool
+    use_llm_judge: bool
+    strict_groundability_block: bool
+    min_eval_cases: int
+    budget: BudgetConfig
 
 
 class RegressionCaseDiff(BaseModel):

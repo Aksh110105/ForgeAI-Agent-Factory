@@ -23,6 +23,8 @@ def test_eval_generator_produces_at_least_20_diverse_cases():
     assert "out_of_scope" in categories
     assert "multi_doc" in categories
     assert "ambiguous" in categories
+    assert "false_refusal_trap" in categories
+    assert all(isinstance(c.provenance, dict) and len(c.provenance) >= 1 for c in cases)
 
     oos = [c for c in cases if c.should_refuse]
     assert len(oos) >= 3

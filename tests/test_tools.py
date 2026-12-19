@@ -74,6 +74,24 @@ def test_tool_selection_weather_only_when_requested():
     )
     assert "weather_api" in tools
     assert "csv_lookup" not in tools
+    assert "date_tool" not in tools
+
+
+def test_tool_selection_date_tool_only_when_needed():
+    hr_tools = select_tools_for_brief(
+        brief="Answer HR policy questions for shore staff.",
+        must_answer=["annual leave", "sick leave"],
+        doc_filenames=["Leave_Policy_2026.pdf"],
+    )
+    assert "date_tool" not in hr_tools
+
+    sched_tools = select_tools_for_brief(
+        brief="Check today's date and compute days until inspection expiry check.",
+        must_answer=["current date", "expiry check"],
+        doc_filenames=["Inspection_Schedule.txt"],
+    )
+    assert "date_tool" in sched_tools
+    assert "weather_api" not in sched_tools
 
 
 def test_execute_unknown_tool_raises():

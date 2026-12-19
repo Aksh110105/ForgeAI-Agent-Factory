@@ -13,6 +13,17 @@
     "Leave Application Workflow",
     "Sick Leave and Medical Certificates"
   ],
+  "original_must_answer": [
+    "HR policy questions",
+    "Eligibility Scope",
+    "Medical and Dental Insurance",
+    "Learning and Certification Stipend",
+    "Commuter and Business Travel Allowance",
+    "Annual Leave Entitlement",
+    "Leave Application Workflow",
+    "Sick Leave and Medical Certificates"
+  ],
+  "unsupported_must_answer": [],
   "must_refuse": [
     "Legal advice or binding regulatory interpretation outside provided documents",
     "Individual salary negotiation, confidential personal records, or medical diagnosis",

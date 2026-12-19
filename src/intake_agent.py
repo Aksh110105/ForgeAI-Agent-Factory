@@ -36,7 +36,7 @@ def _extract_candidate_topics(docs: Sequence[DocumentRecord], max_topics: int = 
                 topics.append(label)
             continue
 
-        for heading, _ in doc.sections:
+        for heading, _, _ in doc.sections:
             clean = re.sub(r"^p\.\d+\s*-\s*", "", heading).strip()
             clean = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", clean).strip()
             if not clean or len(clean) < 4 or len(clean) > 65:
@@ -182,6 +182,7 @@ def build_requirements(
                         audience=str(parsed.get("audience") or _infer_audience(brief)).strip(),
                         tone=str(parsed.get("tone") or _infer_tone(brief)).strip(),
                         must_answer=must_ans[:10],
+                        original_must_answer=must_ans[:10],
                         must_refuse=must_ref[:8],
                         clarifying_questions=list(questions)[:5],
                         qa_pairs=list(qa_pairs),
@@ -235,6 +236,7 @@ def build_requirements(
         audience=audience,
         tone=tone,
         must_answer=must_answer[:10],
+        original_must_answer=must_answer[:10],
         must_refuse=must_refuse[:8],
         clarifying_questions=list(questions)[:5],
         qa_pairs=list(qa_pairs),

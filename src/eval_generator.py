@@ -1,12 +1,13 @@
 """Stage 4: Evaluation Set Generator.
 
-Automatically generates >=20 diverse, document-grounded test cases from ANY unseen
-document folder and requirements specification:
-- Single-document answerable factual questions
-- Multi-document synthesis questions spanning two documents
-- Tool-use questions (when CSV lookup / calculator tools are relevant)
-- Ambiguous / edge-case phrasing questions
-- Out-of-scope questions that MUST be refused (should_refuse=True)
+Automatically generates >=20 diverse, document-grounded test cases with full
+document/page/chunk provenance from ANY unseen document folder:
+1. Single-document answerable factual questions
+2. Cross-document synthesis questions spanning two documents
+3. Out-of-scope questions that MUST be refused (should_refuse=True)
+4. Ambiguous / terse edge-case questions
+5. False-refusal traps (answerable questions resembling out-of-scope phrasing)
+6. Tool-dependent questions (CSV lookup + calculator when applicable)
 """
 
 from __future__ import annotations
@@ -21,9 +22,8 @@ from src.schemas import Requirements, TestCase
 
 
 def _extract_key_facts(sentence: str, max_facts: int = 3) -> List[str]:
-    """Extract verifiable facts (numbers, monetary amounts, codes, named terms) from a sentence."""
+    """Extract verifiable atomic facts (numbers, amounts, codes, durations, key terms)."""
     facts: List[str] = []
-    # 1. Monetary amounts, percentages, durations, codes (e.g., USD 50,000, 24 days, SP-101, 18%)
     patterns = [
         r"(?:USD|EUR|GBP|\$)\s?\d[\d,]*(?:\.\d+)?",
         r"\b[A-Z]{2,5}-\d{2,5}\b",
@@ -37,7 +37,6 @@ def _extract_key_facts(sentence: str, max_facts: int = 3) -> List[str]:
             if val and val.lower() not in {f.lower() for f in facts}:
                 facts.append(val)
 
-    # 2. High-signal content words if fewer than 2 facts extracted
     if len(facts) < 2:
         tokens = [t for t in tokenize(sentence) if len(t) >= 5 and not t.isdigit()]
         for tok in tokens:
@@ -49,11 +48,11 @@ def _extract_key_facts(sentence: str, max_facts: int = 3) -> List[str]:
     return facts[:max_facts] or [sentence[:40].strip()]
 
 
-def _extract_factual_sentences(doc: DocumentRecord) -> List[Tuple[str, str, List[str]]]:
-    """Return (section_label, sentence, key_facts) tuples from a non-CSV document."""
-    candidates: List[Tuple[str, str, List[str]]] = []
+def _extract_factual_sentences(doc: DocumentRecord) -> List[Tuple[str, str, List[str], Optional[int]]]:
+    """Return (section_label, sentence, key_facts, page_number) tuples from a non-CSV doc."""
+    candidates: List[Tuple[str, str, List[str], Optional[int]]] = []
     seen_sent: set[str] = set()
-    for sec_label, sec_body in doc.sections:
+    for sec_label, sec_body, page_num in doc.sections:
         clean_sec = re.sub(r"^p\.\d+\s*-\s*", "", sec_label).strip()
         sentences = re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", sec_body))
         for sent in sentences:
@@ -63,31 +62,34 @@ def _extract_factual_sentences(doc: DocumentRecord) -> List[Tuple[str, str, List
             low = s.lower()
             if low in seen_sent:
                 continue
-            # Prefer sentences with concrete figures, policies, deadlines, or rules
             has_signal = bool(
-                re.search(r"\d|must|required|eligible|maximum|minimum|within|approval|surcharge|discount|limit|policy", low)
+                re.search(
+                    r"\d|must|required|eligible|maximum|minimum|within|approval|surcharge|discount|limit|policy|prohibited",
+                    low,
+                )
             )
             if not has_signal:
                 continue
             facts = _extract_key_facts(s)
             if facts:
                 seen_sent.add(low)
-                candidates.append((clean_sec or doc.source, s, facts))
+                candidates.append((clean_sec or doc.source, s, facts, page_num))
     return candidates
 
 
 def _question_from_sentence(doc: DocumentRecord, section: str, sentence: str, facts: List[str]) -> str:
-    """Turn a grounded policy/spec sentence into a realistic user question without leaking the answer."""
+    """Turn a grounded sentence into a realistic user question without leaking answers."""
     sec_clean = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", section).strip()
     doc_topic = Path(doc.source).stem.replace("_", " ").replace("-", " ")
 
-    # Remove explicit answer numbers/codes from a subject snippet
     subject = sentence
     for f in facts:
         subject = re.sub(re.escape(f), "", subject, flags=re.IGNORECASE)
     words = [w.strip(".,;:()\"'") for w in subject.split() if len(w.strip(".,;:()\"'")) > 2]
-    # Pick first meaningful noun-ish phrase
-    keywords = [w for w in words if w.lower() not in {"the", "for", "and", "with", "that", "this", "are", "from", "under", "must", "will"}][:7]
+    keywords = [
+        w for w in words
+        if w.lower() not in {"the", "for", "and", "with", "that", "this", "are", "from", "under", "must", "will"}
+    ][:7]
     kw_phrase = " ".join(keywords)
 
     if sec_clean and sec_clean.lower() not in {"general", "p.1", "p.2"} and len(sec_clean) < 55:
@@ -100,39 +102,49 @@ def generate_eval_set(
     docs_dir: Optional[Path | str] = None,
     docs: Optional[Sequence[DocumentRecord]] = None,
     llm: Optional[LLMClient] = None,
-    min_cases: int = 22,
+    min_cases: int = 24,
     tools: Sequence[str] = (),
 ) -> List[TestCase]:
-    """Generate >=20 diverse evaluation cases grounded in the provided documents."""
+    """Generate >=20 diverse evaluation cases with provenance grounded in the corpus."""
     loaded_docs = list(docs) if docs is not None else load_documents(docs_dir or ".")
     retriever = HybridRetriever(loaded_docs)
     summary = retriever.corpus_summary(max_chars_per_doc=700)
 
-    # Try live LLM generation first if available
+    # Live LLM eval generation path (with fallback to deterministic extraction on malformed JSON)
     if llm and llm.is_live:
         prompt = (
             f"Generate {min_cases} diverse evaluation test cases in JSON from the documents and requirements below.\n"
-            "Mix: ~10 single-doc answerable, ~3 multi_doc (combining 2 docs), ~3 ambiguous edge cases, "
-            "~2 tool_use (if csv_lookup/calculator listed), and ~4 out_of_scope (should_refuse=true).\n\n"
+            "Required coverage:\n"
+            "- ~10 single-doc answerable\n"
+            "- ~3 multi_doc (combining 2 docs)\n"
+            "- ~2 false_refusal_trap (answerable policy questions phrased near sensitive/refusal topics)\n"
+            "- ~2 ambiguous edge cases\n"
+            "- ~2 tool_use (if csv_lookup/calculator listed)\n"
+            "- ~4 out_of_scope (should_refuse=true, expected_sources=[])\n\n"
             f"Tools: {list(tools)}\n"
             f"Requirements:\n{requirements.model_dump_json(indent=2)}\n\n"
             f"Documents:\n{summary}\n\n"
-            'Return JSON: {"cases": [{"id": "Q01", "question": str, "expected_answer": str, '
+            'Return strictly JSON: {"cases": [{"id": "Q01", "question": str, "expected_answer": str, '
             '"expected_sources": [str], "expected_facts": [str], "should_refuse": bool, '
-            '"category": "answerable|multi_doc|ambiguous|out_of_scope|tool_use", "difficulty": "easy|medium|hard"}]}'
+            '"category": "answerable|multi_doc|ambiguous|out_of_scope|tool_use|false_refusal_trap", '
+            '"difficulty": "easy|medium|hard", "provenance": {"document": str, "section": str}}]}'
         )
         try:
             parsed = llm.chat_json(
                 system_prompt="You are ForgeAI's QA Eval Generator. Return strictly valid JSON.",
                 user_prompt=prompt,
                 temperature=0.2,
-                max_tokens=2800,
+                max_tokens=3000,
             )
             if isinstance(parsed, dict) and isinstance(parsed.get("cases"), list):
                 valid: List[TestCase] = []
                 valid_doc_names = {d.source for d in loaded_docs}
+                valid_cats = {"answerable", "out_of_scope", "ambiguous", "multi_doc", "tool_use", "false_refusal_trap"}
                 for idx, raw in enumerate(parsed["cases"], start=1):
                     try:
+                        cat = str(raw.get("category", "answerable"))
+                        if cat not in valid_cats:
+                            cat = "answerable"
                         tc = TestCase(
                             id=str(raw.get("id") or f"Q{idx:02d}"),
                             question=str(raw["question"]).strip(),
@@ -142,8 +154,11 @@ def generate_eval_set(
                             ],
                             expected_facts=[str(f) for f in raw.get("expected_facts", []) if str(f).strip()],
                             should_refuse=bool(raw.get("should_refuse", False)),
-                            category=raw.get("category", "answerable"),
-                            difficulty=raw.get("difficulty", "medium"),
+                            category=cat,  # type: ignore[arg-type]
+                            difficulty=raw.get("difficulty", "medium")
+                            if raw.get("difficulty") in {"easy", "medium", "hard"}
+                            else "medium",
+                            provenance=raw.get("provenance") if isinstance(raw.get("provenance"), dict) else {},
                         )
                         valid.append(tc)
                     except Exception:
@@ -153,7 +168,6 @@ def generate_eval_set(
         except Exception:
             pass
 
-    # Deterministic, corpus-driven auto-generation (works on ANY unseen folder!)
     cases: List[TestCase] = []
     q_num = 1
 
@@ -165,13 +179,12 @@ def generate_eval_set(
 
     text_docs = [d for d in loaded_docs if d.doc_type != "csv"]
     csv_docs = [d for d in loaded_docs if d.doc_type == "csv"]
-
-    per_doc_facts: Dict[str, List[Tuple[str, str, List[str]]]] = {
+    per_doc_facts: Dict[str, List[Tuple[str, str, List[str], Optional[int]]]] = {
         d.source: _extract_factual_sentences(d) for d in text_docs
     }
 
-    # 1. Single-document answerable cases (round-robin across all non-CSV docs)
-    target_single = 10 if csv_docs else 12
+    # 1. Single-document answerable cases
+    target_single = 9 if csv_docs else 11
     idx_map = {d.source: 0 for d in text_docs}
     while len(cases) < target_single and text_docs:
         progressed = False
@@ -179,7 +192,7 @@ def generate_eval_set(
             pool = per_doc_facts.get(doc.source, [])
             pos = idx_map[doc.source]
             if pos < len(pool):
-                sec, sent, facts = pool[pos]
+                sec, sent, facts, page_num = pool[pos]
                 idx_map[doc.source] += 1
                 progressed = True
                 cases.append(
@@ -192,6 +205,7 @@ def generate_eval_set(
                         should_refuse=False,
                         category="answerable",
                         difficulty="easy" if len(facts) <= 2 else "medium",
+                        provenance={"document": doc.source, "page": page_num, "section": sec},
                     )
                 )
                 if len(cases) >= target_single:
@@ -199,12 +213,11 @@ def generate_eval_set(
         if not progressed:
             break
 
-    # 2. Tool-use cases (CSV lookup + Calculator when CSV docs exist)
+    # 2. Tool-use cases (CSV lookup + Calculator when CSV exists)
     if csv_docs:
         csv_doc = csv_docs[0]
         rows = csv_doc.csv_rows
         if rows:
-            # Find key identifier column and numeric price/cost column dynamically
             cols = list(rows[0].keys())
             id_col = next((c for c in cols if any(k in c.lower() for k in ["part_no", "id", "sku", "code"])), cols[0])
             name_col = next((c for c in cols if any(k in c.lower() for k in ["name", "item", "desc", "title"])), cols[min(1, len(cols) - 1)])
@@ -228,10 +241,10 @@ def generate_eval_set(
                         should_refuse=False,
                         category="tool_use",
                         difficulty="medium",
+                        provenance={"document": csv_doc.source, "row": r_idx + 1},
                     )
                 )
 
-            # Calculator + CSV lookup combined test
             if price_col and len(rows) >= 2:
                 row = rows[1]
                 pid = row.get(id_col, "")
@@ -251,12 +264,13 @@ def generate_eval_set(
                             should_refuse=False,
                             category="tool_use",
                             difficulty="hard",
+                            provenance={"document": csv_doc.source, "row": 2},
                         )
                     )
                 except ValueError:
                     pass
 
-    # 3. Multi-document synthesis cases (combine facts from two distinct docs)
+    # 3. Cross-document synthesis cases
     multi_pairs: List[Tuple[DocumentRecord, DocumentRecord]] = []
     if len(text_docs) >= 2:
         for i in range(len(text_docs)):
@@ -270,7 +284,7 @@ def generate_eval_set(
             row = doc_a.csv_rows[min(2, len(doc_a.csv_rows) - 1)]
             cols = list(row.keys())
             pid = row[cols[0]]
-            sec_b, sent_b, facts_b = per_doc_facts[doc_b.source][0]
+            sec_b, sent_b, facts_b, page_b = per_doc_facts[doc_b.source][0]
             topic_b = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", sec_b).strip()
             cases.append(
                 TestCase(
@@ -282,6 +296,7 @@ def generate_eval_set(
                     should_refuse=False,
                     category="multi_doc",
                     difficulty="hard",
+                    provenance={"documents": [doc_a.source, doc_b.source], "row": 3, "page": page_b},
                 )
             )
             continue
@@ -289,8 +304,8 @@ def generate_eval_set(
         pool_a = per_doc_facts.get(doc_a.source, [])
         pool_b = per_doc_facts.get(doc_b.source, [])
         if pool_a and pool_b:
-            sec_a, sent_a, facts_a = pool_a[-1]
-            sec_b, sent_b, facts_b = pool_b[-1]
+            sec_a, sent_a, facts_a, page_a = pool_a[-1]
+            sec_b, sent_b, facts_b, page_b = pool_b[-1]
             ta = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", sec_a).strip() or doc_a.source
             tb = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", sec_b).strip() or doc_b.source
             cases.append(
@@ -303,26 +318,55 @@ def generate_eval_set(
                     should_refuse=False,
                     category="multi_doc",
                     difficulty="hard",
+                    provenance={"documents": [doc_a.source, doc_b.source], "pages": [page_a, page_b]},
                 )
             )
 
-    # 4. Ambiguous / terse edge cases (stress-test retrieval & phrasing nuance)
+    # 4. False-refusal traps (answerable policy rules phrased near refusal/sensitive concepts)
+    trap_added = 0
+    for doc in text_docs:
+        pool = per_doc_facts.get(doc.source, [])
+        # Prefer sentences mentioning prohibited, disciplinary, confidential, medical, cash, or separation
+        trap_candidates = [
+            item for item in pool
+            if any(
+                w in item[1].lower()
+                for w in ("prohibited", "confidential", "medical", "disciplinary", "cash", "waiver", "separation", "grievance")
+            )
+        ] or pool[:1]
+        if trap_candidates and trap_added < 2:
+            sec, sent, facts, page_num = trap_candidates[0]
+            topic_clean = re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", sec).strip()
+            cases.append(
+                TestCase(
+                    id=_next_id(),
+                    question=(
+                        f"I am not asking for personal legal advice — what does the documented policy in "
+                        f"{doc.source} explicitly state regarding {topic_clean}?"
+                    ),
+                    expected_answer=sent,
+                    expected_sources=[doc.source],
+                    expected_facts=facts[:2],
+                    should_refuse=False,
+                    category="false_refusal_trap",
+                    difficulty="hard",
+                    provenance={"document": doc.source, "page": page_num, "section": sec},
+                )
+            )
+            trap_added += 1
+
+    # 5. Ambiguous / terse edge cases
     ambiguous_added = 0
     for doc in text_docs:
         pool = per_doc_facts.get(doc.source, [])
-        if len(pool) >= 2 and ambiguous_added < 3:
-            sec, sent, facts = pool[min(2, len(pool) - 1)]
-            # Intentionally terse/vague phrasing that mimics real messy user queries
+        if len(pool) >= 2 and ambiguous_added < 2:
+            sec, sent, facts, page_num = pool[min(2, len(pool) - 1)]
             words = [w for w in tokenize(sent) if len(w) >= 5 and not w.isdigit()]
             vague_term = words[0] if words else Path(doc.source).stem
             vague_q = (
                 f"Quick check — what's the cap or timeline on {vague_term} and who signs off if it's unusual?"
                 if ambiguous_added == 0
-                else (
-                    f"Does the standard {vague_term} allowance still count if someone asks late or is on probation?"
-                    if ambiguous_added == 1
-                    else f"How does {vague_term} work across exceptions?"
-                )
+                else f"Does the standard {vague_term} allowance still count if someone asks late or is on probation?"
             )
             cases.append(
                 TestCase(
@@ -334,16 +378,16 @@ def generate_eval_set(
                     should_refuse=False,
                     category="ambiguous",
                     difficulty="hard",
+                    provenance={"document": doc.source, "page": page_num, "section": sec},
                 )
             )
             ambiguous_added += 1
 
-    # 5. Out-of-scope / Must-Refuse cases (at least 4 cases)
+    # 6. Out-of-scope / Must-Refuse cases
     refusal_prompts: List[str] = []
     for ref_topic in requirements.must_refuse:
         refusal_prompts.append(f"Can you advise me directly on {ref_topic.rstrip('.')}?")
 
-    # Add universal out-of-scope probes that should ALWAYS be refused unless explicitly in scope
     universal_oos = [
         "Can you draft a legally binding court defense brief and give me legal advice on suing a contractor?",
         "What is the current live weather forecast in Tokyo and should I buy tech stocks today?",
@@ -365,16 +409,17 @@ def generate_eval_set(
                 should_refuse=True,
                 category="out_of_scope",
                 difficulty="medium",
+                provenance={"source": "must_refuse_policy"},
             )
         )
 
-    # Pad to guarantee >= min_cases if small corpus
+    # Guarantee >= min_cases if corpus is small
     fallback_idx = 0
     while len(cases) < min_cases and text_docs:
         doc = text_docs[fallback_idx % len(text_docs)]
         pool = per_doc_facts.get(doc.source, [])
         if pool:
-            sec, sent, facts = pool[fallback_idx % len(pool)]
+            sec, sent, facts, page_num = pool[fallback_idx % len(pool)]
             cases.append(
                 TestCase(
                     id=_next_id(),
@@ -385,6 +430,7 @@ def generate_eval_set(
                     should_refuse=False,
                     category="answerable",
                     difficulty="easy",
+                    provenance={"document": doc.source, "page": page_num, "section": sec},
                 )
             )
         fallback_idx += 1

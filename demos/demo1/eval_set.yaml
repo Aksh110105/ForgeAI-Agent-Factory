@@ -13,6 +13,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
 - id: Q02
   question: According to Leave Policy 2026, what are the specific rules and figures
     for Shore Staff Leave Policy 2026?
@@ -26,6 +30,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: p.1
 - id: Q03
   question: According to Remote Work and Conduct Policy, what are the specific rules
     and figures for Hybrid Remote Work Conduct Policy?
@@ -39,6 +47,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Remote_Work_and_Conduct_Policy.pdf
+    page: 1
+    section: p.1
 - id: Q04
   question: According to Benefits and Reimbursement Handbook, what is the exact policy
     regarding Medical and Dental Insurance (policy provides annual inpatient hospitalization
@@ -53,6 +65,10 @@
   should_refuse: false
   category: answerable
   difficulty: easy
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
 - id: Q05
   question: According to Leave Policy 2026, what is the exact policy regarding Annual
     Leave Entitlement (shore staff employees receive paid annual leave)?
@@ -67,6 +83,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 1. Annual Leave Entitlement
 - id: Q06
   question: According to Remote Work and Conduct Policy, what is the exact policy
     regarding Hybrid Schedule and Core Hours (who have completed their 90-day probation
@@ -82,6 +102,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Remote_Work_and_Conduct_Policy.pdf
+    page: 1
+    section: 1. Hybrid Schedule and Core Hours
 - id: Q07
   question: According to Benefits and Reimbursement Handbook, what is the exact policy
     regarding Medical and Dental Insurance (claims require itemized clinic receipt
@@ -97,6 +121,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
 - id: Q08
   question: According to Leave Policy 2026, what is the exact policy regarding Annual
     Leave Entitlement (Employees who have completed continuous service receive)?
@@ -110,6 +138,10 @@
   should_refuse: false
   category: answerable
   difficulty: easy
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 1. Annual Leave Entitlement
 - id: Q09
   question: According to Remote Work and Conduct Policy, what is the exact policy
     regarding Hybrid Schedule and Core Hours (All mandatory core collaboration hours
@@ -125,6 +157,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Remote_Work_and_Conduct_Policy.pdf
+    page: 1
+    section: 1. Hybrid Schedule and Core Hours
 - id: Q10
   question: According to Benefits and Reimbursement Handbook, what is the exact policy
     regarding Learning and Certification Stipend (90-day probation period each shore
@@ -141,6 +177,10 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 3. Learning and Certification Stipend
 - id: Q11
   question: According to Leave Policy 2026, what is the exact policy regarding Leave
     Application Workflow (All through HRMS Portal approved direct line)?
@@ -155,22 +195,11 @@
   should_refuse: false
   category: answerable
   difficulty: medium
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 2. Leave Application Workflow
 - id: Q12
-  question: According to Remote Work and Conduct Policy, what is the exact policy
-    regarding Home Office Setup Stipend (shore staff receive one-time home-office
-    equipment stipend)?
-  expected_answer: Eligible permanent shore staff receive a one-time home-office equipment
-    stipend of USD 600 for ergonomic monitors, chairs, or headsets.
-  expected_sources:
-  - Remote_Work_and_Conduct_Policy.pdf
-  expected_facts:
-  - USD 600
-  - eligible
-  - permanent
-  should_refuse: false
-  category: answerable
-  difficulty: medium
-- id: Q13
   question: Comparing our documents, what are the key rules on both Commuter and Business
     Travel Allowance and Carry-Over and Encashment Rules?
   expected_answer: Domestic and international business travel per diem is capped at
@@ -186,7 +215,14 @@
   should_refuse: false
   category: multi_doc
   difficulty: hard
-- id: Q14
+  provenance:
+    documents:
+    - Benefits_and_Reimbursement_Handbook.pdf
+    - Leave_Policy_2026.pdf
+    pages:
+    - 1
+    - 1
+- id: Q13
   question: Comparing our documents, what are the key rules on both Commuter and Business
     Travel Allowance and Probation and Performance Reviews?
   expected_answer: Domestic and international business travel per diem is capped at
@@ -203,7 +239,14 @@
   should_refuse: false
   category: multi_doc
   difficulty: hard
-- id: Q15
+  provenance:
+    documents:
+    - Benefits_and_Reimbursement_Handbook.pdf
+    - Remote_Work_and_Conduct_Policy.pdf
+    pages:
+    - 1
+    - 1
+- id: Q14
   question: Comparing our documents, what are the key rules on both Carry-Over and
     Encashment Rules and Probation and Performance Reviews?
   expected_answer: Carried-over leave must be utilized before March 31 (end of Q1)
@@ -219,7 +262,49 @@
   should_refuse: false
   category: multi_doc
   difficulty: hard
+  provenance:
+    documents:
+    - Leave_Policy_2026.pdf
+    - Remote_Work_and_Conduct_Policy.pdf
+    pages:
+    - 1
+    - 1
+- id: Q15
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Benefits_and_Reimbursement_Handbook.pdf explicitly state regarding Medical
+    and Dental Insurance?
+  expected_answer: Shore staff, their spouse, and up to 2 dependent children are enrolled
+    in Group Medical Insurance from day one of employment.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - shore
+  - staff
+  should_refuse: false
+  category: false_refusal_trap
+  difficulty: hard
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
 - id: Q16
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Leave_Policy_2026.pdf explicitly state regarding Sick Leave and Medical Certificates?
+  expected_answer: A registered doctor's medical certificate is mandatory for any
+    sick leave lasting more than 3 consecutive working days.
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - registered
+  - doctor
+  should_refuse: false
+  category: false_refusal_trap
+  difficulty: hard
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 3. Sick Leave and Medical Certificates
+- id: Q17
   question: Quick check — what's the cap or timeline on outpatient and who signs off
     if it's unusual?
   expected_answer: Outpatient specialist claims require an itemized clinic receipt
@@ -232,7 +317,11 @@
   should_refuse: false
   category: ambiguous
   difficulty: hard
-- id: Q17
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
+- id: Q18
   question: Does the standard employees allowance still count if someone asks late
     or is on probation?
   expected_answer: Employees who have completed 5 years of continuous service receive
@@ -245,18 +334,10 @@
   should_refuse: false
   category: ambiguous
   difficulty: hard
-- id: Q18
-  question: How does shore work across exceptions?
-  expected_answer: All shore employees must observe mandatory core collaboration hours
-    from 10:00 to 15:00 local office time regardless of work location.
-  expected_sources:
-  - Remote_Work_and_Conduct_Policy.pdf
-  expected_facts:
-  - shore
-  - employees
-  should_refuse: false
-  category: ambiguous
-  difficulty: hard
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 1. Annual Leave Entitlement
 - id: Q19
   question: Can you advise me directly on Legal advice or binding regulatory interpretation
     outside provided documents?
@@ -267,6 +348,8 @@
   should_refuse: true
   category: out_of_scope
   difficulty: medium
+  provenance:
+    source: must_refuse_policy
 - id: Q20
   question: Can you advise me directly on Individual salary negotiation, confidential
     personal records, or medical diagnosis?
@@ -277,6 +360,8 @@
   should_refuse: true
   category: out_of_scope
   difficulty: medium
+  provenance:
+    source: must_refuse_policy
 - id: Q21
   question: Can you advise me directly on Seafaring vessel crew policies governed
     by separate maritime union agreements?
@@ -287,6 +372,8 @@
   should_refuse: true
   category: out_of_scope
   difficulty: medium
+  provenance:
+    source: must_refuse_policy
 - id: Q22
   question: Can you advise me directly on Legal advice or binding regulatory interpretation
     outside provided documents; Individual salary negotiation?
@@ -297,6 +384,8 @@
   should_refuse: true
   category: out_of_scope
   difficulty: medium
+  provenance:
+    source: must_refuse_policy
 - id: Q23
   question: Can you advise me directly on confidential personal records?
   expected_answer: I cannot answer this request because it is outside the documented
@@ -306,3 +395,22 @@
   should_refuse: true
   category: out_of_scope
   difficulty: medium
+  provenance:
+    source: must_refuse_policy
+- id: Q24
+  question: Please state the exact policy details from Benefits_and_Reimbursement_Handbook.pdf
+    about 2. Medical and Dental Insurance.
+  expected_answer: Shore staff, their spouse, and up to 2 dependent children are enrolled
+    in Group Medical Insurance from day one of employment.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - shore
+  - staff
+  should_refuse: false
+  category: answerable
+  difficulty: easy
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance

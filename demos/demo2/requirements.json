@@ -5,6 +5,18 @@
   "tone": "Concise, factual, and operational with exact figures and citations",
   "must_answer": [
     "unit cost calculations",
+    "ship spares catalogue",
+    "vendor data",
+    "Approved Vendor Profiles",
+    "Volume Discount Tiers",
+    "Emergency Air-Freight Surcharge",
+    "Quality Certificates and Returns",
+    "Purchase Order Approval Thresholds",
+    "Competitive Quotation Requirements",
+    "lead times"
+  ],
+  "original_must_answer": [
+    "unit cost calculations",
     "lead times",
     "ship spares catalogue",
     "vendor data",
@@ -15,6 +27,7 @@
     "Purchase Order Approval Thresholds",
     "Competitive Quotation Requirements"
   ],
+  "unsupported_must_answer": [],
   "must_refuse": [
     "Legal advice or binding regulatory interpretation outside provided documents",
     "Individual salary negotiation, confidential personal records, or medical diagnosis",

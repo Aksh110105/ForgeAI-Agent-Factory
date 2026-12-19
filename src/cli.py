@@ -1,29 +1,24 @@
-"""ForgeAI Unified CLI (Factory Runner, Generic Chat CLI, and Regression Mode).
-
-Examples:
-  # Run unattended on ANY unseen brief + document folder (OceanAI live review mode):
-  python -m src.cli run --brief "I need an assistant..." --docs path/to/docs --out out/run1 --provider ollama --model qwen2.5:3b
-
-  # Run interactive with Intake Dialogue + Human Checkpoint:
-  python -m src.cli run --brief-file demos/demo1/brief.txt --docs demos/demo1/docs --out demos/demo1 --interactive --human-checkpoint
-
-  # Chat with any generated agent_definition.json:
-  python -m src.cli chat --definition demos/demo1/agent_definition.json --docs demos/demo1/docs
-
-  # Run Regression Mode after updating documents:
-  python -m src.cli regress --eval-set demos/demo1/eval_set.yaml --baseline demos/demo1/scorecard_iter0.yaml --definition demos/demo1/agent_definition.json --docs demos/demo1/docs --out regression_report.md
-"""
+"""ForgeAI Unified CLI (Factory Runner, Health Check, Generic Chat CLI, and Regression Mode)."""
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from src.factory import run_factory
+from src.llm_client import LLMClient
 from src.regression import run_regression
 from src.runner import AgentRunnerSession
 from src.schemas import BudgetConfig
+
+
+def cmd_health(args: argparse.Namespace) -> int:
+    llm = LLMClient(provider=args.provider, model=args.model, base_url=args.base_url)
+    res = llm.health_check()
+    print(json.dumps(res, indent=2))
+    return 0 if res.get("ok") else 1
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -48,23 +43,32 @@ def cmd_run(args: argparse.Namespace) -> int:
         base_url=args.base_url,
         interactive=args.interactive,
         human_checkpoint=args.human_checkpoint,
-        enable_tournament=not args.no_tournament,
+        enable_tournament=args.tournament and not args.no_tournament,
         strict_groundability_block=args.strict_groundability,
         min_eval_cases=args.min_cases,
         budget=budget,
         use_llm_judge=args.llm_judge,
+        preserve_previous_runs=args.preserve_runs,
     )
-    final_sc = result.scorecards[-1]
+    init_sc = result.scorecards[0]
+    final_sc = result.retained_scorecard
     print(f"\n[ForgeAI] Completed: {result.final_definition.name}")
+    print(f"  Execution mode : {result.run_config.execution_mode}")
     print(f"  Tools attached : {result.final_definition.tools or ['none']}")
-    print(f"  Prompt strategy: {result.final_definition.prompt_strategy}")
+    print(f"  Prompt strategy: {result.final_definition.prompt_strategy} (v{result.final_definition.version})")
     print(f"  Eval cases     : {final_sc.total_cases}")
-    print(f"  Final pass rate: {final_sc.pass_rate:.1%} ({final_sc.passed_cases}/{final_sc.total_cases})")
     print(
-        f"  Groundedness   : {final_sc.groundedness_rate:.1%} | "
-        f"Correctness: {final_sc.correctness_rate:.1%} | "
-        f"Refusal Acc: {final_sc.refusal_accuracy:.1%}"
+        f"  Optimization   : Iter 0 {init_sc.pass_rate:.1%} -> "
+        f"Retained Iter {final_sc.iteration} {final_sc.pass_rate:.1%} "
+        f"({final_sc.passed_cases}/{final_sc.total_cases})"
     )
+    print(
+        f"  Metrics        : Grounded={final_sc.groundedness_rate:.1%} | "
+        f"Correct={final_sc.correctness_rate:.1%} | "
+        f"CitationValid={final_sc.citation_validity_rate:.1%} | "
+        f"RefusalAcc={final_sc.refusal_accuracy:.1%}"
+    )
+    print(f"  LLM Tokens     : {result.budget_state.tokens_used} (calls={result.budget_state.llm_calls})")
     if result.output_dir:
         print(f"  Artifacts saved: {result.output_dir}")
     return 0
@@ -80,7 +84,7 @@ def cmd_chat(args: argparse.Namespace) -> int:
     if args.query:
         resp = session.chat(args.query)
         print(f"Agent: {resp.answer}")
-        print(f"Sources: {resp.sources} | Refused: {resp.refused} | Tools: {[t.tool_name for t in resp.tool_calls]}")
+        print(f"Sources: {resp.sources} | Citations: {resp.citations} | Refused: {resp.refused} | Tools: {[t.tool_name for t in resp.tool_calls]}")
         return 0
 
     while True:
@@ -99,6 +103,8 @@ def cmd_chat(args: argparse.Namespace) -> int:
         print(f"\nAgent: {resp.answer}")
         if resp.sources:
             print(f"  Sources  : {', '.join(resp.sources)}")
+        if resp.citations:
+            print(f"  Citations: {', '.join(resp.citations)}")
         if resp.tool_calls:
             print(f"  Tools    : {', '.join(t.tool_name for t in resp.tool_calls)}")
         if resp.refused:
@@ -130,6 +136,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="forgeai", description="ForgeAI — The Agent That Builds Agents")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p_health = sub.add_parser("health", help="Check configured LLM provider connectivity and model availability")
+    p_health.add_argument("--provider", choices=["local", "ollama", "openai"], default="local")
+    p_health.add_argument("--model", type=str, default=None)
+    p_health.add_argument("--base-url", type=str, default=None)
+    p_health.set_defaults(func=cmd_health)
+
     p_run = sub.add_parser("run", help="Run the full ForgeAI pipeline on a brief + docs folder")
     p_run.add_argument("--brief", type=str, default="", help="One-paragraph agent brief")
     p_run.add_argument("--brief-file", type=str, default="", help="Path to a brief.txt file")
@@ -140,13 +152,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--base-url", type=str, default=None)
     p_run.add_argument("--interactive", action="store_true", help="Run interactive CLI intake interview")
     p_run.add_argument("--human-checkpoint", action="store_true", help="Pause for human approval/editing of requirements")
-    p_run.add_argument("--no-tournament", action="store_true", help="Disable Prompt Tournament")
+    p_run.add_argument("--tournament", action="store_true", help="Enable optional 3-candidate Prompt Tournament (OFF by default)")
+    p_run.add_argument("--no-tournament", action="store_true", help="Explicitly disable Prompt Tournament")
     p_run.add_argument("--strict-groundability", action="store_true", help="Abort if any topic is ungrounded")
-    p_run.add_argument("--min-cases", type=int, default=22)
+    p_run.add_argument("--preserve-runs", action="store_true", help="Create a timestamped subdirectory if --out is non-empty")
+    p_run.add_argument("--min-cases", type=int, default=24)
     p_run.add_argument("--max-iterations", type=int, default=3)
-    p_run.add_argument("--max-tokens", type=int, default=120000)
-    p_run.add_argument("--max-seconds", type=float, default=300.0)
-    p_run.add_argument("--llm-judge", action="store_true", help="Enable bias-defended LLM tiebreaker judge")
+    p_run.add_argument("--max-tokens", type=int, default=25000)
+    p_run.add_argument("--max-seconds", type=float, default=180.0)
+    p_run.add_argument("--llm-judge", action="store_true", help="Enable secondary bias-defended LLM judge")
     p_run.set_defaults(func=cmd_run)
 
     p_chat = sub.add_parser("chat", help="Launch interactive CLI chat for any agent_definition.json")

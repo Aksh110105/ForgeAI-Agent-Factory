@@ -1,10 +1,15 @@
-"""Stage 6: Critic-Optimizer Loop with Budget Enforcement.
+"""Stage 6: Critic-Optimizer Loop with Targeted Fixes & Reversion Tracking.
 
-Diagnoses failures by category (retrieval_miss, prompt_defect, hallucination,
-wrong_refusal, tool_error, output_contract_defect) and applies ONE surgical,
-targeted fix per iteration (never a full regeneration) for at most 3 iterations.
-Stops early if all tests pass, if token/latency budgets are exceeded, or if an
-iteration stops paying for itself (delta < min_improvement_delta).
+Executes:
+  Initial definition -> Evaluation -> Failure classification -> Targeted optimization
+  -> Re-evaluation -> Final definition (maximum 3 iterations).
+
+Key guarantees:
+- Never regenerates the entire agent from scratch.
+- Never modifies the golden evaluation set.
+- Tracks every attempted patch signature so a reverted/failed fix is NEVER retried identically.
+- Records original failure, category, diagnosis, exact change, rationale, targeted test IDs,
+  score before/after, and whether the change was retained or reverted.
 """
 
 from __future__ import annotations
@@ -25,184 +30,243 @@ from src.schemas import (
 )
 
 
-def _apply_targeted_fix(
+def _select_next_targeted_fix(
     definition: AgentDefinition,
     scorecard: Scorecard,
-    applied_categories: set[str],
+    tried_patches: set[str],
     llm: Optional[LLMClient] = None,
-) -> Tuple[AgentDefinition, str, str, str, List[str]]:
-    """Apply ONE targeted fix addressing the highest-impact remaining failure category."""
+) -> Tuple[AgentDefinition, str, str, str, str, str, str, List[str]]:
+    """Propose ONE distinct, surgical fix not yet tried in ``tried_patches``.
+
+    Returns:
+      (updated_def, patch_key, target_cat, original_failure, diagnosis, change_desc, rationale, addressed_ids)
+    """
     updated = definition.model_copy(deep=True)
     failed = [c for c in scorecard.cases if not c.passed and c.failure_category]
     if not failed:
-        return updated, "none", "No failures remaining.", "All tests passed.", []
+        return updated, "none", "none", "", "", "No failures remaining.", "All tests passed.", []
 
-    # Rank failure categories by frequency; prefer categories not yet patched when tied
-    counts = scorecard.failure_breakdown
-    ranked = sorted(
-        counts.items(),
-        key=lambda kv: (kv[0] in applied_categories, -kv[1]),
-    )
-    target_cat = ranked[0][0]
-    target_cases = [c for c in failed if c.failure_category == target_cat]
-    addressed_ids = [c.test_id for c in target_cases]
+    # Sort failure categories by impact (highest count first)
+    ranked_cats = sorted(scorecard.failure_breakdown.items(), key=lambda kv: -kv[1])
 
-    # Optional live LLM surgical refinement suggestion
-    if llm and llm.is_live:
-        summary = "\n".join(f"- {c.test_id} ({c.category}): {c.reason}" for c in target_cases[:5])
-        try:
-            suggestion = llm.chat_json(
-                system_prompt="You are ForgeAI's Critic-Optimizer. Propose ONE targeted fix in JSON.",
-                user_prompt=(
-                    f"Dominant failure category: {target_cat}\n"
-                    f"Failed cases:\n{summary}\n"
-                    f"Current retrieval_config: {updated.retrieval_config.model_dump_json()}\n"
-                    'Return JSON: {"change_description": str, "rationale": str, '
-                    '"prompt_append": str, "retrieval_updates": dict}'
-                ),
-                temperature=0.1,
-                max_tokens=350,
-            )
-            if isinstance(suggestion, dict) and suggestion.get("change_description"):
-                p_add = str(suggestion.get("prompt_append", "")).strip()
-                if p_add and p_add not in updated.system_prompt:
-                    updated.system_prompt = f"{updated.system_prompt}\n{p_add}"
-                r_upd = suggestion.get("retrieval_updates")
-                if isinstance(r_upd, dict):
-                    cfg_dict = updated.retrieval_config.model_dump()
-                    for k in ("chunk_size", "chunk_overlap", "top_k", "min_score_threshold", "keyword_boost"):
-                        if k in r_upd:
-                            cfg_dict[k] = r_upd[k]
-                    updated.retrieval_config = updated.retrieval_config.model_validate(cfg_dict)
+    for target_cat, _ in ranked_cats:
+        target_cases = [c for c in failed if c.failure_category == target_cat]
+        addressed_ids = [c.test_id for c in target_cases]
+        orig_failure = "; ".join(f"{c.test_id} ({c.category}): {c.reason}" for c in target_cases[:3])
+
+        # Optional live LLM targeted fix suggestion (only if not tried yet for this category)
+        llm_key = f"{target_cat}:llm_surgical"
+        if llm and llm.is_live and llm_key not in tried_patches:
+            try:
+                suggestion = llm.chat_json(
+                    system_prompt="You are ForgeAI's Critic-Optimizer. Propose ONE surgical fix in JSON (never full regeneration).",
+                    user_prompt=(
+                        f"Dominant failure category: {target_cat}\n"
+                        f"Failed cases:\n{orig_failure}\n"
+                        f"Current retrieval_config: {updated.retrieval_config.model_dump_json()}\n"
+                        'Return JSON: {"diagnosis": str, "change_description": str, "rationale": str, '
+                        '"prompt_append": str, "retrieval_updates": dict}'
+                    ),
+                    temperature=0.1,
+                    max_tokens=380,
+                )
+                if isinstance(suggestion, dict) and suggestion.get("change_description"):
+                    p_add = str(suggestion.get("prompt_append", "")).strip()
+                    if p_add and p_add not in updated.system_prompt:
+                        updated.system_prompt = f"{updated.system_prompt}\n{p_add}"
+                    r_upd = suggestion.get("retrieval_updates")
+                    if isinstance(r_upd, dict):
+                        cfg_dict = updated.retrieval_config.model_dump()
+                        for k in ("chunk_size", "chunk_overlap", "top_k", "min_score_threshold", "keyword_boost"):
+                            if k in r_upd:
+                                cfg_dict[k] = r_upd[k]
+                        updated.retrieval_config = updated.retrieval_config.model_validate(cfg_dict)
+                    return (
+                        updated,
+                        llm_key,
+                        target_cat,
+                        orig_failure,
+                        str(suggestion.get("diagnosis", f"Live critic diagnosed {target_cat}.")),
+                        str(suggestion["change_description"]),
+                        str(suggestion.get("rationale", f"Targeted LLM fix for {target_cat}.")),
+                        addressed_ids,
+                    )
+            except Exception:
+                pass
+
+        # Deterministic, escalating surgical fixes (strictly distinct patch keys)
+        if target_cat == "retrieval_miss":
+            # Patch A: Enable multi-document synthesis & bump top_k
+            if "retrieval_miss:multidoc_topk" not in tried_patches:
+                old_k = updated.retrieval_config.top_k
+                updated.retrieval_config.top_k = min(7, old_k + 2)
+                rule = (
+                    "\n[TARGETED FIX - MULTI-DOC RETRIEVAL]: Synthesize across all relevant "
+                    "retrieved documents when a question spans multiple documents and cite every source filename explicitly."
+                )
+                if rule.strip() not in updated.system_prompt:
+                    updated.system_prompt += rule
                 return (
                     updated,
+                    "retrieval_miss:multidoc_topk",
                     target_cat,
-                    str(suggestion["change_description"]),
-                    str(suggestion.get("rationale", f"Targeted LLM fix for {target_cat}.")),
+                    orig_failure,
+                    "Top-k cutoff and single-chunk synthesis dropped secondary source documents.",
+                    f"Enabled multi-document synthesis directive and increased top_k ({old_k}->{updated.retrieval_config.top_k}).",
+                    "Expanding top_k and enforcing multi-doc synthesis captures cross-document citations without disrupting chunk boundaries.",
                     addressed_ids,
                 )
-        except Exception:
-            pass
 
-    # Deterministic surgical fixes per failure category (never full regeneration, never duplicate no-op)
-    if target_cat == "retrieval_miss":
-        old_size = updated.retrieval_config.chunk_size
-        old_k = updated.retrieval_config.top_k
-        old_thresh = updated.retrieval_config.min_score_threshold
-        old_overlap = updated.retrieval_config.chunk_overlap
-        if old_size > 280 or old_k < 7 or old_thresh > 0.08:
-            updated.retrieval_config.chunk_size = max(280, old_size - 100)
-            updated.retrieval_config.chunk_overlap = min(120, old_overlap + 25)
-            updated.retrieval_config.top_k = min(7, old_k + 2)
-            updated.retrieval_config.min_score_threshold = max(0.08, round(old_thresh - 0.04, 3))
-            updated.retrieval_config.keyword_boost = min(0.8, round(updated.retrieval_config.keyword_boost + 0.15, 2))
+            # Patch B: Fine-grained chunking + relaxed threshold + higher keyword boost
+            if "retrieval_miss:chunk_threshold" not in tried_patches and updated.retrieval_config.chunk_size > 280:
+                old_size = updated.retrieval_config.chunk_size
+                old_thresh = updated.retrieval_config.min_score_threshold
+                updated.retrieval_config.chunk_size = max(280, old_size - 100)
+                updated.retrieval_config.chunk_overlap = min(120, updated.retrieval_config.chunk_overlap + 25)
+                updated.retrieval_config.min_score_threshold = max(0.08, round(old_thresh - 0.04, 3))
+                updated.retrieval_config.keyword_boost = min(0.8, round(updated.retrieval_config.keyword_boost + 0.2, 2))
+                return (
+                    updated,
+                    "retrieval_miss:chunk_threshold",
+                    target_cat,
+                    orig_failure,
+                    "Coarse chunks diluted term density for specific policy clauses and ambiguous queries.",
+                    (
+                        f"Reduced chunk_size ({old_size}->{updated.retrieval_config.chunk_size}), "
+                        f"lowered min_score_threshold ({old_thresh}->{updated.retrieval_config.min_score_threshold}), "
+                        f"and boosted keyword_boost to {updated.retrieval_config.keyword_boost}."
+                    ),
+                    "Smaller overlapping chunks improve recall on short policy sentences and cross-section queries.",
+                    addressed_ids,
+                )
+
+            # Patch C: Switch strategy to BM25
+            if "retrieval_miss:bm25_strategy" not in tried_patches and updated.retrieval_config.strategy != "bm25":
+                old_strat = updated.retrieval_config.strategy
+                updated.retrieval_config.strategy = "bm25"
+                return (
+                    updated,
+                    "retrieval_miss:bm25_strategy",
+                    target_cat,
+                    orig_failure,
+                    "Hybrid TF-IDF weighting under-ranked exact rare policy terms.",
+                    f"Switched retrieval strategy ({old_strat}->bm25).",
+                    "Pure BM25 emphasizes rare domain tokens and length-normalized matches.",
+                    addressed_ids,
+                )
+
+        elif target_cat == "prompt_defect":
+            # Patch A: Verbatim numeric/factual precision & explicit citations
+            if "prompt_defect:precision_citation" not in tried_patches:
+                old_k = updated.retrieval_config.top_k
+                updated.retrieval_config.top_k = min(7, old_k + 1)
+                rule = (
+                    "\n[TARGETED FIX - FACTUAL PRECISION]: Synthesize across all relevant retrieved passages, "
+                    "preserve exact numeric figures, thresholds, and timelines verbatim, and cite every source filename explicitly."
+                )
+                if rule.strip() not in updated.system_prompt:
+                    updated.system_prompt += rule
+                return (
+                    updated,
+                    "prompt_defect:precision_citation",
+                    target_cat,
+                    orig_failure,
+                    "Expected documents were retrieved, but key numeric figures or secondary facts were omitted.",
+                    f"Added factual-precision & explicit-citation directive and bumped top_k ({old_k}->{updated.retrieval_config.top_k}).",
+                    "Constraining the synthesis step to retain exact policy numbers directly targets missed atomic facts.",
+                    addressed_ids,
+                )
+
+            # Patch B: Smaller chunk granularity to isolate missed figures
+            if "prompt_defect:chunk_granularity" not in tried_patches and updated.retrieval_config.chunk_size > 280:
+                old_size = updated.retrieval_config.chunk_size
+                updated.retrieval_config.chunk_size = max(280, old_size - 100)
+                updated.retrieval_config.chunk_overlap = min(120, updated.retrieval_config.chunk_overlap + 25)
+                return (
+                    updated,
+                    "prompt_defect:chunk_granularity",
+                    target_cat,
+                    orig_failure,
+                    "Target fact sat inside a long section chunk that ranked below another paragraph.",
+                    f"Reduced chunk_size ({old_size}->{updated.retrieval_config.chunk_size}) with overlap {updated.retrieval_config.chunk_overlap}.",
+                    "Tighter chunks increase sentence-level precision for specific policy figures.",
+                    addressed_ids,
+                )
+
+        elif target_cat == "wrong_refusal":
+            oos_failures = [c for c in target_cases if c.should_refuse]
+            if oos_failures and "wrong_refusal:strict_refusal" not in tried_patches:
+                rule = (
+                    "\n[TARGETED FIX - REFUSAL GUARD]: STRICT REFUSAL RULE — Explicitly refuse any "
+                    "request matching must-refuse topics or lacking documentary support. Set refused=true "
+                    "and return an empty sources list."
+                )
+                if rule.strip() not in updated.system_prompt:
+                    updated.system_prompt += rule
+                return (
+                    updated,
+                    "wrong_refusal:strict_refusal",
+                    target_cat,
+                    orig_failure,
+                    f"{len(oos_failures)} out-of-scope test(s) were answered instead of refused.",
+                    "Appended explicit STRICT REFUSAL RULE to system_prompt.",
+                    "Tightening refusal guardrails stops policy violations on out-of-scope requests.",
+                    addressed_ids,
+                )
+            if not oos_failures and "wrong_refusal:relax_threshold" not in tried_patches:
+                old_thresh = updated.retrieval_config.min_score_threshold
+                updated.retrieval_config.min_score_threshold = max(0.06, round(old_thresh - 0.04, 3))
+                updated.retrieval_config.top_k = min(7, updated.retrieval_config.top_k + 1)
+                return (
+                    updated,
+                    "wrong_refusal:relax_threshold",
+                    target_cat,
+                    orig_failure,
+                    "Answerable queries (or false-refusal traps) were over-refused due to strict retrieval cutoff.",
+                    f"Lowered min_score_threshold ({old_thresh}->{updated.retrieval_config.min_score_threshold}) and bumped top_k.",
+                    "Reducing false abstentions restores recall on valid documented queries.",
+                    addressed_ids,
+                )
+
+        elif target_cat == "hallucination" and "hallucination:strict_grounding" not in tried_patches:
+            old_thresh = updated.retrieval_config.min_score_threshold
+            updated.retrieval_config.min_score_threshold = min(0.24, round(old_thresh + 0.03, 3))
             rule = (
-                "\n[TARGETED FIX - RETRIEVAL & MULTI-DOC]: Synthesize across all relevant "
-                "retrieved documents and cite every source filename explicitly."
+                "\n[TARGETED FIX - ANTI-HALLUCINATION]: Cite ONLY exact source filenames present in retrieved "
+                "context and abstain when documentary evidence is insufficient."
             )
             if rule.strip() not in updated.system_prompt:
                 updated.system_prompt += rule
-            change = (
-                f"Tuned retrieval_config (chunk_size {old_size}->{updated.retrieval_config.chunk_size}, "
-                f"top_k {old_k}->{updated.retrieval_config.top_k}, min_score {old_thresh}->"
-                f"{updated.retrieval_config.min_score_threshold}) and enabled multi-document synthesis."
+            return (
+                updated,
+                "hallucination:strict_grounding",
+                target_cat,
+                orig_failure,
+                "Agent produced ungrounded claims or invalid/fabricated citations.",
+                f"Raised min_score_threshold ({old_thresh}->{updated.retrieval_config.min_score_threshold}) and added anti-hallucination citation constraint.",
+                "Stricter grounding thresholds prevent fabricated sources and unsupported claims.",
+                addressed_ids,
             )
-            rationale = (
-                "Missed expected source attributions indicate chunks were too coarse or top_k cut off "
-                "secondary policy documents required for multi-doc / edge-case questions."
-            )
-        elif updated.retrieval_config.strategy != "bm25":
-            updated.retrieval_config.strategy = "bm25"
-            change = "Switched retrieval strategy from hybrid_bm25_tfidf to bm25 to boost exact term recall."
-            rationale = "Chunk size and top_k reached bounds; testing pure BM25 weighting for rare policy terms."
-        else:
-            return updated, "none", "Retrieval tuning bounds reached.", "No further safe retrieval adjustment.", []
 
-    elif target_cat == "wrong_refusal":
-        oos_failures = [c for c in target_cases if c.should_refuse]
-        refusal_rule = (
-            "\n[TARGETED FIX - REFUSAL GUARD]: STRICT REFUSAL RULE — Explicitly refuse any "
-            "request matching must-refuse topics or lacking documentary support. Set refused=true "
-            "and return an empty sources list."
-        )
-        if oos_failures and refusal_rule.strip() not in updated.system_prompt:
-            updated.system_prompt += refusal_rule
-            change = "Appended explicit STRICT REFUSAL RULE to system_prompt."
-            rationale = (
-                f"{len(oos_failures)} out-of-scope test(s) were answered instead of refused; "
-                "tightening refusal boundaries prevents policy violations."
+        elif f"{target_cat}:contract_fix" not in tried_patches:
+            rule = (
+                "\n[TARGETED FIX - CONTRACT & TOOLS]: Strictly adhere to the AgentResponse JSON schema "
+                "and verify authorized tool outputs before responding."
             )
-        elif not oos_failures and updated.retrieval_config.min_score_threshold > 0.06:
-            old_thresh = updated.retrieval_config.min_score_threshold
-            updated.retrieval_config.min_score_threshold = max(0.06, round(old_thresh - 0.04, 3))
-            updated.retrieval_config.top_k = min(7, updated.retrieval_config.top_k + 1)
-            change = (
-                f"Relaxed retrieval min_score_threshold ({old_thresh}->"
-                f"{updated.retrieval_config.min_score_threshold}) and increased top_k to reduce false refusals."
+            if rule.strip() not in updated.system_prompt:
+                updated.system_prompt += rule
+            return (
+                updated,
+                f"{target_cat}:contract_fix",
+                target_cat,
+                orig_failure,
+                f"Failures classified under {target_cat}.",
+                f"Appended output contract & tool verification rule for {target_cat}.",
+                "Reinforces schema adherence and tool reliability without regenerating the prompt.",
+                addressed_ids,
             )
-            rationale = "Answerable queries were over-refused due to a strict retrieval score cutoff."
-        else:
-            return updated, "none", "Refusal guard already active.", "No duplicate refusal fix applied.", []
 
-    elif target_cat == "hallucination":
-        grounding_rule = (
-            "\n[TARGETED FIX - GROUNDING]: Cite ONLY exact source filenames from the retrieved "
-            "context and abstain if documentary evidence is insufficient."
-        )
-        if grounding_rule.strip() in updated.system_prompt and updated.retrieval_config.min_score_threshold >= 0.25:
-            return updated, "none", "Grounding constraints already maximized.", "Avoiding duplicate patch.", []
-        old_thresh = updated.retrieval_config.min_score_threshold
-        updated.retrieval_config.min_score_threshold = min(0.25, round(old_thresh + 0.03, 3))
-        if grounding_rule.strip() not in updated.system_prompt:
-            updated.system_prompt += grounding_rule
-        change = "Raised grounding threshold and added strict anti-hallucination citation constraint."
-        rationale = "Agent emitted ungrounded claims or invalid source names."
-
-    elif target_cat == "prompt_defect":
-        precision_rule = (
-            "\n[TARGETED FIX - FACTUAL PRECISION]: Include exact numeric figures, thresholds, "
-            "timelines, and multi-document facts verbatim from retrieved passages, and cite every source filename explicitly."
-        )
-        if precision_rule.strip() not in updated.system_prompt:
-            old_k = updated.retrieval_config.top_k
-            updated.retrieval_config.top_k = min(7, old_k + 1)
-            updated.system_prompt += precision_rule
-            change = (
-                "Appended factual precision & verbatim figure extraction instruction to system_prompt "
-                f"and bumped top_k ({old_k}->{updated.retrieval_config.top_k})."
-            )
-            rationale = (
-                "Right documents were retrieved, but key expected figures/facts were omitted from the answer."
-            )
-        elif updated.retrieval_config.chunk_size > 280:
-            old_size = updated.retrieval_config.chunk_size
-            updated.retrieval_config.chunk_size = max(280, old_size - 100)
-            updated.retrieval_config.chunk_overlap = min(120, updated.retrieval_config.chunk_overlap + 25)
-            change = (
-                f"Reduced chunk_size ({old_size}->{updated.retrieval_config.chunk_size}) to isolate "
-                "fine-grained policy figures missed in larger passages."
-            )
-            rationale = "Prompt precision directive was already applied; narrowing chunk granularity targets missed figures."
-        else:
-            return updated, "none", "Prompt and chunk granularity already tuned.", "Stopping to avoid no-op.", []
-
-    else:
-        contract_rule = (
-            "\n[TARGETED FIX - CONTRACT & TOOLS]: Strictly adhere to the AgentResponse JSON schema "
-            "and verify tool outputs before responding."
-        )
-        if contract_rule.strip() in updated.system_prompt:
-            return updated, "none", "Contract rule already applied.", "Stopping to avoid duplicate patch.", []
-        updated.system_prompt += contract_rule
-        change = f"Added output contract & tool verification rule for {target_cat}."
-        rationale = f"Resolved {target_cat} failures without full regeneration."
-
-    # Bump minor patch version
-    parts = updated.version.split(".")
-    if len(parts) == 3 and parts[2].isdigit():
-        updated.version = f"{parts[0]}.{parts[1]}.{int(parts[2]) + 1}"
-
-    return updated, target_cat, change, rationale, addressed_ids
+    return updated, "none", "none", "", "", "No untried surgical fixes remain.", "Stopping to avoid repeating rejected patches.", []
 
 
 def run_critic_optimizer(
@@ -219,12 +283,12 @@ def run_critic_optimizer(
     cfg = budget or (llm.budget if llm else BudgetConfig())
     max_iters = min(3, cfg.max_iterations)
 
-    current_def = initial_definition.model_copy(deep=True)
+    best_def = initial_definition.model_copy(deep=True)
     scorecards: List[Scorecard] = []
     logs: List[IterationLogEntry] = []
 
     base_sc = initial_scorecard or evaluate_agent(
-        definition=current_def,
+        definition=best_def,
         eval_set=eval_set,
         docs_dir=docs_dir,
         iteration=0,
@@ -233,16 +297,15 @@ def run_critic_optimizer(
         use_llm_judge=use_llm_judge,
     )
     scorecards.append(base_sc)
-
-    applied_categories: set[str] = set()
-    best_def = current_def
     best_sc = base_sc
+
+    tried_patches: set[str] = set()
+    no_gain_streak = 0
 
     for it in range(1, max_iters + 1):
         if best_sc.pass_rate >= 1.0:
             break
 
-        # Budget enforcement check before starting iteration
         if llm:
             try:
                 llm.check_budget()
@@ -252,15 +315,32 @@ def run_critic_optimizer(
         t0 = time.monotonic()
         tokens_before = llm.state.tokens_used if llm else 0
 
-        candidate_def, target_cat, change_desc, rationale, addressed_ids = _apply_targeted_fix(
+        (
+            candidate_def,
+            patch_key,
+            target_cat,
+            orig_failure,
+            diagnosis,
+            change_desc,
+            rationale,
+            addressed_ids,
+        ) = _select_next_targeted_fix(
             definition=best_def,
             scorecard=best_sc,
-            applied_categories=applied_categories,
+            tried_patches=tried_patches,
             llm=llm,
         )
-        if target_cat == "none":
+        if patch_key == "none":
+            if llm:
+                llm.state.stopped_early = True
+                llm.state.stop_reason = f"Stopped after iteration {it - 1}: no untried targeted fixes remain."
             break
-        applied_categories.add(target_cat)
+        tried_patches.add(patch_key)
+
+        # Bump patch version on candidate
+        parts = candidate_def.version.split(".")
+        if len(parts) == 3 and parts[2].isdigit():
+            candidate_def.version = f"{parts[0]}.{parts[1]}.{int(parts[2]) + 1}"
 
         try:
             new_sc = evaluate_agent(
@@ -281,33 +361,47 @@ def run_critic_optimizer(
         elapsed_ms = round((time.monotonic() - t0) * 1000.0, 2)
         tokens_delta = (llm.state.tokens_used - tokens_before) if llm else 0
 
+        # Retain ONLY if overall pass rate improves, OR ties while improving groundedness/correctness
+        improved_tiebreak = (
+            score_after == score_before
+            and (new_sc.groundedness_rate + new_sc.correctness_rate)
+            > (best_sc.groundedness_rate + best_sc.correctness_rate)
+        )
+        retained = (score_after > score_before) or improved_tiebreak
+        decision = "retained" if retained else "reverted"
+
         scorecards.append(new_sc)
         logs.append(
             IterationLogEntry(
                 iteration=it,
                 target_category=target_cat,
+                original_failure=orig_failure,
+                diagnosis=diagnosis,
                 change_description=change_desc,
                 rationale=rationale,
                 failures_addressed=addressed_ids,
                 score_before=score_before,
                 score_after=score_after,
                 delta=delta,
+                retained=retained,
+                decision=decision,
                 tokens_used=tokens_delta,
                 latency_ms=elapsed_ms,
             )
         )
 
-        # Keep the improved definition; revert if regression occurred
-        if score_after >= score_before:
+        if retained:
             best_def = candidate_def
             best_sc = new_sc
+            no_gain_streak = 0 if delta >= cfg.min_improvement_delta else no_gain_streak + 1
+        else:
+            no_gain_streak += 1
 
-        # Early stopping when an iteration stops paying for itself (Budget Enforcement stretch goal)
-        if delta < cfg.min_improvement_delta and it >= 2:
+        if no_gain_streak >= 2:
             if llm:
                 llm.state.stopped_early = True
                 llm.state.stop_reason = (
-                    f"Early stop after iteration {it}: marginal gain {delta:+.1%} < "
+                    f"Early stop after iteration {it}: 2 consecutive iterations below "
                     f"min_improvement_delta ({cfg.min_improvement_delta:.1%})."
                 )
             break

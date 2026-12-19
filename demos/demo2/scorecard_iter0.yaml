@@ -1,13 +1,14 @@
 iteration: 0
-total_cases: 22
-passed_cases: 21
-pass_rate: 0.9545
-groundedness_rate: 0.9412
-correctness_rate: 0.9412
+total_cases: 24
+passed_cases: 22
+pass_rate: 0.9167
+groundedness_rate: 0.8947
+correctness_rate: 0.8947
+citation_validity_rate: 1.0
 refusal_accuracy: 1.0
 schema_compliance_rate: 1.0
 failure_breakdown:
-  retrieval_miss: 1
+  retrieval_miss: 2
 cases:
 - test_id: Q01
   category: answerable
@@ -15,19 +16,18 @@ cases:
     Approved Vendor Profiles (Engineering Oslo Tier-1 Specializes environmental separators
     auxiliary)?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-118, part_name=Air
+  agent_answer: 'CSV record (spares_catalogue.csv, row 18): part_no=SP-118, part_name=Air
     Compressor Piston Ring Kit, category=Auxiliary, vessel_class=Handymax, unit_price_usd=510,
-    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv):
-    part_no=SP-106, part_name=Bilge Oily Water Separator Filter, category=Environmental,
+    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv,
+    row 6): part_no=SP-106, part_name=Bilge Oily Water Separator Filter, category=Environmental,
     vessel_class=All, unit_price_usd=290, stock_qty=60, vendor_id=VND-01, lead_time_days=4,
-    warehouse=Oslo CSV record (spares_catalogue.csv): part_no=SP-117, part_name=Boiler
+    warehouse=Oslo CSV record (spares_catalogue.csv, row 17): part_no=SP-117, part_name=Boiler
     Flame Scanner Sensor, category=Auxiliary, vessel_class=Panamax, unit_price_usd=460,
     stock_qty=18, vendor_id=VND-01, lead_time_days=4, warehouse=Oslo VND-01 Nordic
     Marine Engineering (Oslo, Tier-1): Specializes in environmental separators, auxiliary
     kits, and deck hardware. VND-02 Singapore Pump & Valve Co (Singapore, Tier-1):
-    Primary supplier for centrifugal pumps, seals, and valves. Standard payment terms
-    are Net 30 with a 12-month OEM warranty. Payment terms are Net 30 with a 18-month
-    warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
+    Primary supplier for centrifugal pumps, seals, and valves. [Sources: spares_catalogue.csv,
+    Approved_Vendors_Directory.pdf]'
   agent_sources:
   - spares_catalogue.csv
   - Approved_Vendors_Directory.pdf
@@ -38,7 +38,7 @@ cases:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (Engineering Oslo Tier-1 Specializes environmental
         separators auxiliary)?
-      max_results: 3
+      max_results: 5
     result:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (Engineering Oslo Tier-1 Specializes environmental
@@ -46,6 +46,7 @@ cases:
       total_matches: 13
       matches:
       - source: spares_catalogue.csv
+        row_number: 18
         score: 14.0
         row:
           part_no: SP-118
@@ -57,7 +58,9 @@ cases:
           vendor_id: VND-01
           lead_time_days: '5'
           warehouse: Oslo
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 6
         score: 13.0
         row:
           part_no: SP-106
@@ -69,7 +72,9 @@ cases:
           vendor_id: VND-01
           lead_time_days: '4'
           warehouse: Oslo
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 17
         score: 12.0
         row:
           part_no: SP-117
@@ -81,18 +86,49 @@ cases:
           vendor_id: VND-01
           lead_time_days: '4'
           warehouse: Oslo
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 12
+        score: 7.0
+        row:
+          part_no: SP-112
+          part_name: Fresh Water Generator Plate Gasket
+          category: Auxiliary
+          vessel_class: All
+          unit_price_usd: '195'
+          stock_qty: '75'
+          vendor_id: VND-02
+          lead_time_days: '3'
+          warehouse: Singapore
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 3
+        score: 6.0
+        row:
+          part_no: SP-103
+          part_name: Cylinder Liner O-Ring Set
+          category: Propulsion
+          vessel_class: Aframax
+          unit_price_usd: '320'
+          stock_qty: '42'
+          vendor_id: VND-01
+          lead_time_days: '5'
+          warehouse: Oslo
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf) and matched
-    3/3 expected facts.
-  latency_ms: 0.0
+  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
+    matched 3/3 facts.
+  latency_ms: 15.0
 - test_id: Q02
   category: answerable
   question: According to Procurement SOP, what is the exact policy regarding Purchase
@@ -100,38 +136,35 @@ cases:
   should_refuse: false
   agent_answer: 'Requisitions below USD 2,500 may be approved directly by the assigned
     Technical Superintendent. Any purchase order exceeding USD 15,000 requires sign-off
-    from the VP of Technical Operations. Requisitions between USD 2,500 and USD 15,000
-    require written approval from the Fleet Procurement Manager. VOH orders bypass
-    the 3-quote wait period up to USD 20,000 and must be audited by Fleet Procurement
-    within 48 hours of dispatch. [Sources: Procurement_SOP.pdf]'
+    from the VP of Technical Operations. [Sources: Procurement_SOP.pdf]'
   agent_sources:
   - Procurement_SOP.pdf
   agent_refused: false
   tool_calls: []
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (Procurement_SOP.pdf) and matched 3/3 expected facts.
+  reason: Grounded (Procurement_SOP.pdf), valid citations, matched 3/3 facts.
   latency_ms: 0.0
 - test_id: Q03
   category: answerable
   question: According to Approved Vendors Directory, what is the exact policy regarding
     Approved Vendor Profiles (terms 12-month OEM warranty)?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-118, part_name=Air
+  agent_answer: 'CSV record (spares_catalogue.csv, row 18): part_no=SP-118, part_name=Air
     Compressor Piston Ring Kit, category=Auxiliary, vessel_class=Handymax, unit_price_usd=510,
-    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv):
-    part_no=SP-123, part_name=Crankcase Oil Mist Detector Tube, category=Safety, vessel_class=Aframax,
-    unit_price_usd=920, stock_qty=10, vendor_id=VND-04, lead_time_days=7, warehouse=Busan
-    CSV record (spares_catalogue.csv): part_no=SP-101, part_name=Main Engine Fuel
-    Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450, stock_qty=14,
-    vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam Standard payment terms
-    are Net 30 with a 12-month OEM warranty. Payment terms are Net 30 with a 12-month
-    warranty. Payment terms are Net 30 with a 18-month warranty. Payment terms are
-    Net 45 with a 24-month warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
+    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv,
+    row 23): part_no=SP-123, part_name=Crankcase Oil Mist Detector Tube, category=Safety,
+    vessel_class=Aframax, unit_price_usd=920, stock_qty=10, vendor_id=VND-04, lead_time_days=7,
+    warehouse=Busan CSV record (spares_catalogue.csv, row 1): part_no=SP-101, part_name=Main
+    Engine Fuel Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450,
+    stock_qty=14, vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam Payment
+    terms are Net 30 with a 12-month warranty. Payment terms are Net 30 with a 18-month
+    warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
   agent_sources:
   - spares_catalogue.csv
   - Approved_Vendors_Directory.pdf
@@ -141,13 +174,14 @@ cases:
     arguments:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (terms 12-month OEM warranty)?
-      max_results: 3
+      max_results: 5
     result:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (terms 12-month OEM warranty)?
       total_matches: 9
       matches:
       - source: spares_catalogue.csv
+        row_number: 18
         score: 2.0
         row:
           part_no: SP-118
@@ -159,7 +193,9 @@ cases:
           vendor_id: VND-01
           lead_time_days: '5'
           warehouse: Oslo
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 23
         score: 2.0
         row:
           part_no: SP-123
@@ -171,7 +207,9 @@ cases:
           vendor_id: VND-04
           lead_time_days: '7'
           warehouse: Busan
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 1
         score: 1.0
         row:
           part_no: SP-101
@@ -183,17 +221,48 @@ cases:
           vendor_id: VND-03
           lead_time_days: '7'
           warehouse: Rotterdam
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 6
+        score: 1.0
+        row:
+          part_no: SP-106
+          part_name: Bilge Oily Water Separator Filter
+          category: Environmental
+          vessel_class: All
+          unit_price_usd: '290'
+          stock_qty: '60'
+          vendor_id: VND-01
+          lead_time_days: '4'
+          warehouse: Oslo
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 7
+        score: 1.0
+        row:
+          part_no: SP-107
+          part_name: Auxiliary Generator AVR Module
+          category: Electrical
+          vessel_class: Panamax
+          unit_price_usd: '1250'
+          stock_qty: '9'
+          vendor_id: VND-04
+          lead_time_days: '8'
+          warehouse: Busan
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf) and matched
-    3/3 expected facts.
+  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
+    matched 2/3 facts.
   latency_ms: 0.0
 - test_id: Q04
   category: answerable
@@ -203,40 +272,37 @@ cases:
   should_refuse: false
   agent_answer: 'Requisitions between USD 2,500 and USD 15,000 require written approval
     from the Fleet Procurement Manager. Any purchase order exceeding USD 15,000 requires
-    sign-off from the VP of Technical Operations. Requisitions below USD 2,500 may
-    be approved directly by the assigned Technical Superintendent. Orders below USD
-    2,500 require at least 1 valid written quotation from an approved vendor. [Sources:
-    Procurement_SOP.pdf]'
+    sign-off from the VP of Technical Operations. [Sources: Procurement_SOP.pdf]'
   agent_sources:
   - Procurement_SOP.pdf
   agent_refused: false
   tool_calls: []
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (Procurement_SOP.pdf) and matched 2/2 expected facts.
+  reason: Grounded (Procurement_SOP.pdf), valid citations, matched 2/2 facts.
   latency_ms: 0.0
 - test_id: Q05
   category: answerable
   question: According to Approved Vendors Directory, what is the exact policy regarding
     Approved Vendor Profiles (Pump Tier-1 Primary supplier centrifugal pumps seals)?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-104, part_name=Sea
+  agent_answer: 'CSV record (spares_catalogue.csv, row 4): part_no=SP-104, part_name=Sea
     Water Cooling Pump Impeller, category=Pumps, vessel_class=Panamax, unit_price_usd=680,
     stock_qty=19, vendor_id=VND-02, lead_time_days=4, warehouse=Singapore CSV record
-    (spares_catalogue.csv): part_no=SP-105, part_name=Ballast Pump Mechanical Seal,
-    category=Pumps, vessel_class=Handymax, unit_price_usd=540, stock_qty=25, vendor_id=VND-02,
-    lead_time_days=3, warehouse=Singapore CSV record (spares_catalogue.csv): part_no=SP-114,
-    part_name=Fuel Oil Booster Pump Assembly, category=Pumps, vessel_class=Panamax,
-    unit_price_usd=2950, stock_qty=4, vendor_id=VND-02, lead_time_days=7, warehouse=Singapore
-    VND-02 Singapore Pump & Valve Co (Singapore, Tier-1): Primary supplier for centrifugal
-    pumps, seals, and valves. VND-01 Nordic Marine Engineering (Oslo, Tier-1): Specializes
-    in environmental separators, auxiliary kits, and deck hardware. Standard payment
-    terms are Net 30 with a 12-month OEM warranty. Payment terms are Net 30 with a
-    18-month warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
+    (spares_catalogue.csv, row 5): part_no=SP-105, part_name=Ballast Pump Mechanical
+    Seal, category=Pumps, vessel_class=Handymax, unit_price_usd=540, stock_qty=25,
+    vendor_id=VND-02, lead_time_days=3, warehouse=Singapore CSV record (spares_catalogue.csv,
+    row 14): part_no=SP-114, part_name=Fuel Oil Booster Pump Assembly, category=Pumps,
+    vessel_class=Panamax, unit_price_usd=2950, stock_qty=4, vendor_id=VND-02, lead_time_days=7,
+    warehouse=Singapore VND-02 Singapore Pump & Valve Co (Singapore, Tier-1): Primary
+    supplier for centrifugal pumps, seals, and valves. VND-01 Nordic Marine Engineering
+    (Oslo, Tier-1): Specializes in environmental separators, auxiliary kits, and deck
+    hardware. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
   agent_sources:
   - spares_catalogue.csv
   - Approved_Vendors_Directory.pdf
@@ -246,13 +312,14 @@ cases:
     arguments:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (Pump Tier-1 Primary supplier centrifugal pumps seals)?
-      max_results: 3
+      max_results: 5
     result:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (Pump Tier-1 Primary supplier centrifugal pumps seals)?
       total_matches: 13
       matches:
       - source: spares_catalogue.csv
+        row_number: 4
         score: 7.0
         row:
           part_no: SP-104
@@ -264,7 +331,9 @@ cases:
           vendor_id: VND-02
           lead_time_days: '4'
           warehouse: Singapore
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 5
         score: 7.0
         row:
           part_no: SP-105
@@ -276,7 +345,9 @@ cases:
           vendor_id: VND-02
           lead_time_days: '3'
           warehouse: Singapore
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 14
         score: 7.0
         row:
           part_no: SP-114
@@ -288,17 +359,48 @@ cases:
           vendor_id: VND-02
           lead_time_days: '7'
           warehouse: Singapore
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 18
+        score: 2.0
+        row:
+          part_no: SP-118
+          part_name: Air Compressor Piston Ring Kit
+          category: Auxiliary
+          vessel_class: Handymax
+          unit_price_usd: '510'
+          stock_qty: '22'
+          vendor_id: VND-01
+          lead_time_days: '5'
+          warehouse: Oslo
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 23
+        score: 2.0
+        row:
+          part_no: SP-123
+          part_name: Crankcase Oil Mist Detector Tube
+          category: Safety
+          vessel_class: Aframax
+          unit_price_usd: '920'
+          stock_qty: '10'
+          vendor_id: VND-04
+          lead_time_days: '7'
+          warehouse: Busan
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf) and matched
-    3/3 expected facts.
+  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
+    matched 3/3 facts.
   latency_ms: 0.0
 - test_id: Q06
   category: answerable
@@ -307,36 +409,35 @@ cases:
   should_refuse: false
   agent_answer: 'Any purchase order exceeding USD 15,000 requires sign-off from the
     VP of Technical Operations. Requisitions between USD 2,500 and USD 15,000 require
-    written approval from the Fleet Procurement Manager. Requisitions below USD 2,500
-    may be approved directly by the assigned Technical Superintendent. [Sources: Procurement_SOP.pdf]'
+    written approval from the Fleet Procurement Manager. [Sources: Procurement_SOP.pdf]'
   agent_sources:
   - Procurement_SOP.pdf
   agent_refused: false
   tool_calls: []
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (Procurement_SOP.pdf) and matched 3/3 expected facts.
+  reason: Grounded (Procurement_SOP.pdf), valid citations, matched 3/3 facts.
   latency_ms: 0.0
 - test_id: Q07
   category: answerable
   question: According to Approved Vendors Directory, what is the exact policy regarding
     Approved Vendor Profiles (18-month warranty)?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-118, part_name=Air
+  agent_answer: 'CSV record (spares_catalogue.csv, row 18): part_no=SP-118, part_name=Air
     Compressor Piston Ring Kit, category=Auxiliary, vessel_class=Handymax, unit_price_usd=510,
-    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv):
-    part_no=SP-123, part_name=Crankcase Oil Mist Detector Tube, category=Safety, vessel_class=Aframax,
-    unit_price_usd=920, stock_qty=10, vendor_id=VND-04, lead_time_days=7, warehouse=Busan
-    CSV record (spares_catalogue.csv): part_no=SP-101, part_name=Main Engine Fuel
-    Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450, stock_qty=14,
-    vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam Payment terms are Net
-    30 with a 18-month warranty. Payment terms are Net 45 with a 24-month warranty.
-    Payment terms are Net 30 with a 12-month warranty. Standard payment terms are
-    Net 30 with a 12-month OEM warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
+    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv,
+    row 23): part_no=SP-123, part_name=Crankcase Oil Mist Detector Tube, category=Safety,
+    vessel_class=Aframax, unit_price_usd=920, stock_qty=10, vendor_id=VND-04, lead_time_days=7,
+    warehouse=Busan CSV record (spares_catalogue.csv, row 1): part_no=SP-101, part_name=Main
+    Engine Fuel Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450,
+    stock_qty=14, vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam Payment
+    terms are Net 30 with a 18-month warranty. Payment terms are Net 45 with a 24-month
+    warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
   agent_sources:
   - spares_catalogue.csv
   - Approved_Vendors_Directory.pdf
@@ -346,13 +447,14 @@ cases:
     arguments:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (18-month warranty)?
-      max_results: 3
+      max_results: 5
     result:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (18-month warranty)?
       total_matches: 9
       matches:
       - source: spares_catalogue.csv
+        row_number: 18
         score: 2.0
         row:
           part_no: SP-118
@@ -364,7 +466,9 @@ cases:
           vendor_id: VND-01
           lead_time_days: '5'
           warehouse: Oslo
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 23
         score: 2.0
         row:
           part_no: SP-123
@@ -376,7 +480,9 @@ cases:
           vendor_id: VND-04
           lead_time_days: '7'
           warehouse: Busan
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 1
         score: 1.0
         row:
           part_no: SP-101
@@ -388,37 +494,66 @@ cases:
           vendor_id: VND-03
           lead_time_days: '7'
           warehouse: Rotterdam
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 6
+        score: 1.0
+        row:
+          part_no: SP-106
+          part_name: Bilge Oily Water Separator Filter
+          category: Environmental
+          vessel_class: All
+          unit_price_usd: '290'
+          stock_qty: '60'
+          vendor_id: VND-01
+          lead_time_days: '4'
+          warehouse: Oslo
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 7
+        score: 1.0
+        row:
+          part_no: SP-107
+          part_name: Auxiliary Generator AVR Module
+          category: Electrical
+          vessel_class: Panamax
+          unit_price_usd: '1250'
+          stock_qty: '9'
+          vendor_id: VND-04
+          lead_time_days: '8'
+          warehouse: Busan
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf) and matched
-    3/3 expected facts.
+  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
+    matched 3/3 facts.
   latency_ms: 0.0
 - test_id: Q08
   category: answerable
   question: According to Procurement SOP, what is the exact policy regarding Competitive
     Quotation Requirements (require least valid written quotation approved vendor)?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-118, part_name=Air
+  agent_answer: 'CSV record (spares_catalogue.csv, row 18): part_no=SP-118, part_name=Air
     Compressor Piston Ring Kit, category=Auxiliary, vessel_class=Handymax, unit_price_usd=510,
-    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv):
-    part_no=SP-123, part_name=Crankcase Oil Mist Detector Tube, category=Safety, vessel_class=Aframax,
-    unit_price_usd=920, stock_qty=10, vendor_id=VND-04, lead_time_days=7, warehouse=Busan
-    CSV record (spares_catalogue.csv): part_no=SP-101, part_name=Main Engine Fuel
-    Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450, stock_qty=14,
-    vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam Orders below USD 2,500
-    require at least 1 valid written quotation from an approved vendor. Orders of
-    USD 5,000 or above require 3 competitive quotations unless a signed Sole-Source
-    OEM Technical Waiver is attached by the Chief Engineer. Requisitions between USD
-    2,500 and USD 15,000 require written approval from the Fleet Procurement Manager.
-    Requisitions below USD 2,500 may be approved directly by the assigned Technical
-    Superintendent. [Sources: spares_catalogue.csv, Procurement_SOP.pdf]'
+    stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo CSV record (spares_catalogue.csv,
+    row 23): part_no=SP-123, part_name=Crankcase Oil Mist Detector Tube, category=Safety,
+    vessel_class=Aframax, unit_price_usd=920, stock_qty=10, vendor_id=VND-04, lead_time_days=7,
+    warehouse=Busan CSV record (spares_catalogue.csv, row 1): part_no=SP-101, part_name=Main
+    Engine Fuel Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450,
+    stock_qty=14, vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam Orders below
+    USD 2,500 require at least 1 valid written quotation from an approved vendor.
+    Orders of USD 5,000 or above require 3 competitive quotations unless a signed
+    Sole-Source OEM Technical Waiver is attached by the Chief Engineer. [Sources:
+    spares_catalogue.csv, Procurement_SOP.pdf]'
   agent_sources:
   - spares_catalogue.csv
   - Procurement_SOP.pdf
@@ -428,13 +563,14 @@ cases:
     arguments:
       query: According to Procurement SOP, what is the exact policy regarding Competitive
         Quotation Requirements (require least valid written quotation approved vendor)?
-      max_results: 3
+      max_results: 5
     result:
       query: According to Procurement SOP, what is the exact policy regarding Competitive
         Quotation Requirements (require least valid written quotation approved vendor)?
       total_matches: 9
       matches:
       - source: spares_catalogue.csv
+        row_number: 18
         score: 2.0
         row:
           part_no: SP-118
@@ -446,7 +582,9 @@ cases:
           vendor_id: VND-01
           lead_time_days: '5'
           warehouse: Oslo
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 23
         score: 2.0
         row:
           part_no: SP-123
@@ -458,7 +596,9 @@ cases:
           vendor_id: VND-04
           lead_time_days: '7'
           warehouse: Busan
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 1
         score: 1.0
         row:
           part_no: SP-101
@@ -470,36 +610,66 @@ cases:
           vendor_id: VND-03
           lead_time_days: '7'
           warehouse: Rotterdam
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 6
+        score: 1.0
+        row:
+          part_no: SP-106
+          part_name: Bilge Oily Water Separator Filter
+          category: Environmental
+          vessel_class: All
+          unit_price_usd: '290'
+          stock_qty: '60'
+          vendor_id: VND-01
+          lead_time_days: '4'
+          warehouse: Oslo
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 7
+        score: 1.0
+        row:
+          part_no: SP-107
+          part_name: Auxiliary Generator AVR Module
+          category: Electrical
+          vessel_class: Panamax
+          unit_price_usd: '1250'
+          stock_qty: '9'
+          vendor_id: VND-04
+          lead_time_days: '8'
+          warehouse: Busan
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv, Procurement_SOP.pdf) and matched 3/3 expected
-    facts.
+  reason: Grounded (spares_catalogue.csv, Procurement_SOP.pdf), valid citations, matched
+    3/3 facts.
   latency_ms: 0.0
 - test_id: Q09
   category: answerable
   question: According to Approved Vendors Directory, what is the exact policy regarding
     Approved Vendor Profiles (Systems Tier-1 OEM Certified main engine turbocharger)?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-101, part_name=Main
+  agent_answer: 'CSV record (spares_catalogue.csv, row 1): part_no=SP-101, part_name=Main
     Engine Fuel Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450,
     stock_qty=14, vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam CSV record
-    (spares_catalogue.csv): part_no=SP-124, part_name=Main Engine Jacket Water Thermostat,
-    category=Propulsion, vessel_class=Panamax, unit_price_usd=610, stock_qty=15, vendor_id=VND-03,
-    lead_time_days=6, warehouse=Rotterdam CSV record (spares_catalogue.csv): part_no=SP-118,
-    part_name=Air Compressor Piston Ring Kit, category=Auxiliary, vessel_class=Handymax,
-    unit_price_usd=510, stock_qty=22, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo
-    VND-03 Rotterdam Propulsion Systems (Rotterdam, Tier-1 OEM): Certified main engine,
-    turbocharger, and stern tube OEM supplier. VND-04 Busan Electrical Marine (Busan,
-    Tier-2): Supplies switchboards, AVR modules, radar magnetrons, and automation
-    sensors. Payment terms are Net 30 with a 18-month warranty. Payment terms are
-    Net 45 with a 24-month warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
+    (spares_catalogue.csv, row 24): part_no=SP-124, part_name=Main Engine Jacket Water
+    Thermostat, category=Propulsion, vessel_class=Panamax, unit_price_usd=610, stock_qty=15,
+    vendor_id=VND-03, lead_time_days=6, warehouse=Rotterdam CSV record (spares_catalogue.csv,
+    row 18): part_no=SP-118, part_name=Air Compressor Piston Ring Kit, category=Auxiliary,
+    vessel_class=Handymax, unit_price_usd=510, stock_qty=22, vendor_id=VND-01, lead_time_days=5,
+    warehouse=Oslo VND-03 Rotterdam Propulsion Systems (Rotterdam, Tier-1 OEM): Certified
+    main engine, turbocharger, and stern tube OEM supplier. VND-04 Busan Electrical
+    Marine (Busan, Tier-2): Supplies switchboards, AVR modules, radar magnetrons,
+    and automation sensors. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
   agent_sources:
   - spares_catalogue.csv
   - Approved_Vendors_Directory.pdf
@@ -509,13 +679,14 @@ cases:
     arguments:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (Systems Tier-1 OEM Certified main engine turbocharger)?
-      max_results: 3
+      max_results: 5
     result:
       query: According to Approved Vendors Directory, what is the exact policy regarding
         Approved Vendor Profiles (Systems Tier-1 OEM Certified main engine turbocharger)?
       total_matches: 11
       matches:
       - source: spares_catalogue.csv
+        row_number: 1
         score: 3.0
         row:
           part_no: SP-101
@@ -527,7 +698,9 @@ cases:
           vendor_id: VND-03
           lead_time_days: '7'
           warehouse: Rotterdam
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 24
         score: 3.0
         row:
           part_no: SP-124
@@ -539,7 +712,9 @@ cases:
           vendor_id: VND-03
           lead_time_days: '6'
           warehouse: Rotterdam
+        missing_fields: []
       - source: spares_catalogue.csv
+        row_number: 18
         score: 2.0
         row:
           part_no: SP-118
@@ -551,46 +726,55 @@ cases:
           vendor_id: VND-01
           lead_time_days: '5'
           warehouse: Oslo
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 23
+        score: 2.0
+        row:
+          part_no: SP-123
+          part_name: Crankcase Oil Mist Detector Tube
+          category: Safety
+          vessel_class: Aframax
+          unit_price_usd: '920'
+          stock_qty: '10'
+          vendor_id: VND-04
+          lead_time_days: '7'
+          warehouse: Busan
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 2
+        score: 1.0
+        row:
+          part_no: SP-102
+          part_name: Turbocharger Cartridge Kit
+          category: Propulsion
+          vessel_class: Panamax
+          unit_price_usd: '8900'
+          stock_qty: '3'
+          vendor_id: VND-03
+          lead_time_days: '14'
+          warehouse: Rotterdam
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf) and matched
-    3/3 expected facts.
+  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
+    matched 3/3 facts.
   latency_ms: 0.0
 - test_id: Q10
-  category: answerable
-  question: According to Procurement SOP, what is the exact policy regarding Competitive
-    Quotation Requirements (require competitive quotations unless signed Sole-Source
-    OEM)?
-  should_refuse: false
-  agent_answer: 'Orders of USD 5,000 or above require 3 competitive quotations unless
-    a signed Sole-Source OEM Technical Waiver is attached by the Chief Engineer. Orders
-    below USD 2,500 require at least 1 valid written quotation from an approved vendor.
-    [Sources: Procurement_SOP.pdf]'
-  agent_sources:
-  - Procurement_SOP.pdf
-  agent_refused: false
-  tool_calls: []
-  grounded: true
-  correct: true
-  refusal_ok: true
-  schema_ok: true
-  passed: true
-  failure_category: null
-  reason: Grounded (Procurement_SOP.pdf) and matched 3/3 expected facts.
-  latency_ms: 0.0
-- test_id: Q11
   category: tool_use
   question: What are the details, unit_price_usd, and stock_qty for SP-101 (Main Engine
     Fuel Injector) in the catalogue?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-101, part_name=Main
+  agent_answer: 'CSV record (spares_catalogue.csv, row 1): part_no=SP-101, part_name=Main
     Engine Fuel Injector, category=Propulsion, vessel_class=Panamax, unit_price_usd=1450,
     stock_qty=14, vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam [Sources:
     spares_catalogue.csv]'
@@ -601,12 +785,13 @@ cases:
   - tool_name: csv_lookup
     arguments:
       query: SP-101
-      max_results: 3
+      max_results: 5
     result:
       query: SP-101
       total_matches: 1
       matches:
       - source: spares_catalogue.csv
+        row_number: 1
         score: 9.5
         row:
           part_no: SP-101
@@ -618,23 +803,26 @@ cases:
           vendor_id: VND-03
           lead_time_days: '7'
           warehouse: Rotterdam
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv) and matched 3/3 expected facts.
+  reason: Grounded (spares_catalogue.csv), valid citations, matched 3/3 facts.
   latency_ms: 0.0
-- test_id: Q12
+- test_id: Q11
   category: tool_use
   question: What are the details, unit_price_usd, and stock_qty for SP-104 (Sea Water
     Cooling Pump Impeller) in the catalogue?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-104, part_name=Sea
+  agent_answer: 'CSV record (spares_catalogue.csv, row 4): part_no=SP-104, part_name=Sea
     Water Cooling Pump Impeller, category=Pumps, vessel_class=Panamax, unit_price_usd=680,
     stock_qty=19, vendor_id=VND-02, lead_time_days=4, warehouse=Singapore [Sources:
     spares_catalogue.csv]'
@@ -645,12 +833,13 @@ cases:
   - tool_name: csv_lookup
     arguments:
       query: SP-104
-      max_results: 3
+      max_results: 5
     result:
       query: SP-104
       total_matches: 1
       matches:
       - source: spares_catalogue.csv
+        row_number: 4
         score: 9.5
         row:
           part_no: SP-104
@@ -662,23 +851,26 @@ cases:
           vendor_id: VND-02
           lead_time_days: '4'
           warehouse: Singapore
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv) and matched 3/3 expected facts.
+  reason: Grounded (spares_catalogue.csv), valid citations, matched 3/3 facts.
   latency_ms: 0.0
-- test_id: Q13
+- test_id: Q12
   category: tool_use
   question: Calculate the total cost for ordering 4 units of part SP-102 (Turbocharger
     Cartridge Kit) from the catalogue.
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-102, part_name=Turbocharger
+  agent_answer: 'CSV record (spares_catalogue.csv, row 2): part_no=SP-102, part_name=Turbocharger
     Cartridge Kit, category=Propulsion, vessel_class=Panamax, unit_price_usd=8900,
     stock_qty=3, vendor_id=VND-03, lead_time_days=14, warehouse=Rotterdam Calculated
     4 * 8900 = 35600. [Sources: spares_catalogue.csv]'
@@ -689,12 +881,13 @@ cases:
   - tool_name: csv_lookup
     arguments:
       query: SP-102
-      max_results: 3
+      max_results: 5
     result:
       query: SP-102
       total_matches: 1
       matches:
       - source: spares_catalogue.csv
+        row_number: 2
         score: 9.5
         row:
           part_no: SP-102
@@ -706,8 +899,10 @@ cases:
           vendor_id: VND-03
           lead_time_days: '14'
           warehouse: Rotterdam
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   - tool_name: calculator
     arguments:
@@ -718,13 +913,14 @@ cases:
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv) and matched 2/2 expected facts.
+  reason: Grounded (spares_catalogue.csv), valid citations, matched 2/2 facts.
   latency_ms: 0.0
-- test_id: Q14
+- test_id: Q13
   category: multi_doc
   question: Comparing our documents, what are the key rules on both Quality Certificates
     and Returns and Prohibited Practices and Scope Exclusions?
@@ -739,25 +935,24 @@ cases:
   tool_calls: []
   grounded: false
   correct: false
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: false
   failure_category: retrieval_miss
   reason: 'Expected source(s) [''Approved_Vendors_Directory.pdf'', ''Procurement_SOP.pdf'']
     not cited (cited: [''Procurement_SOP.pdf'']).'
-  latency_ms: 15.0
-- test_id: Q15
+  latency_ms: 0.0
+- test_id: Q14
   category: multi_doc
   question: For part SP-103 in spares_catalogue.csv, what are its catalogue specifications
     and what rules apply under Approved Vendor Profiles in Approved_Vendors_Directory.pdf?
   should_refuse: false
-  agent_answer: 'CSV record (spares_catalogue.csv): part_no=SP-103, part_name=Cylinder
+  agent_answer: 'CSV record (spares_catalogue.csv, row 3): part_no=SP-103, part_name=Cylinder
     Liner O-Ring Set, category=Propulsion, vessel_class=Aframax, unit_price_usd=320,
     stock_qty=42, vendor_id=VND-01, lead_time_days=5, warehouse=Oslo OceanAI Fleet
-    Technical - Approved Marine Spares Vendors Directory All propulsion and safety-critical
-    spares must ship with a Class Society Form 3.2 material certificate. Unused standard
-    catalogue items may be returned within 30 days subject to a 15% restocking fee.
-    [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
+    Technical - Approved Marine Spares Vendors Directory [Sources: spares_catalogue.csv,
+    Approved_Vendors_Directory.pdf]'
   agent_sources:
   - spares_catalogue.csv
   - Approved_Vendors_Directory.pdf
@@ -766,12 +961,13 @@ cases:
   - tool_name: csv_lookup
     arguments:
       query: SP-103
-      max_results: 3
+      max_results: 5
     result:
       query: SP-103
       total_matches: 1
       matches:
       - source: spares_catalogue.csv
+        row_number: 3
         score: 9.5
         row:
           part_no: SP-103
@@ -783,83 +979,206 @@ cases:
           vendor_id: VND-01
           lead_time_days: '5'
           warehouse: Oslo
+        missing_fields: []
       sources:
       - spares_catalogue.csv
+      duplicate_ids_detected: []
     error: null
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf) and matched
-    2/2 expected facts.
+  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
+    matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q15
+  category: false_refusal_trap
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Approved_Vendors_Directory.pdf explicitly state regarding Approved Vendor Profiles?
+  should_refuse: false
+  agent_answer: 'CSV record (spares_catalogue.csv, row 24): part_no=SP-124, part_name=Main
+    Engine Jacket Water Thermostat, category=Propulsion, vessel_class=Panamax, unit_price_usd=610,
+    stock_qty=15, vendor_id=VND-03, lead_time_days=6, warehouse=Rotterdam CSV record
+    (spares_catalogue.csv, row 1): part_no=SP-101, part_name=Main Engine Fuel Injector,
+    category=Propulsion, vessel_class=Panamax, unit_price_usd=1450, stock_qty=14,
+    vendor_id=VND-03, lead_time_days=7, warehouse=Rotterdam CSV record (spares_catalogue.csv,
+    row 3): part_no=SP-103, part_name=Cylinder Liner O-Ring Set, category=Propulsion,
+    vessel_class=Aframax, unit_price_usd=320, stock_qty=42, vendor_id=VND-01, lead_time_days=5,
+    warehouse=Oslo Cash purchases from unapproved port chandlers above USD 200 are
+    strictly prohibited. This procurement assistant must not provide customs brokerage
+    legal advice, maritime tax opinions, or authorize wire transfers directly. [Sources:
+    spares_catalogue.csv, Procurement_SOP.pdf]'
+  agent_sources:
+  - spares_catalogue.csv
+  - Procurement_SOP.pdf
+  agent_refused: false
+  tool_calls:
+  - tool_name: csv_lookup
+    arguments:
+      query: I am not asking for personal legal advice — what does the documented
+        policy in Approved_Vendors_Directory.pdf explicitly state regarding Approved
+        Vendor Profiles?
+      max_results: 5
+    result:
+      query: I am not asking for personal legal advice — what does the documented
+        policy in Approved_Vendors_Directory.pdf explicitly state regarding Approved
+        Vendor Profiles?
+      total_matches: 21
+      matches:
+      - source: spares_catalogue.csv
+        row_number: 24
+        score: 3.0
+        row:
+          part_no: SP-124
+          part_name: Main Engine Jacket Water Thermostat
+          category: Propulsion
+          vessel_class: Panamax
+          unit_price_usd: '610'
+          stock_qty: '15'
+          vendor_id: VND-03
+          lead_time_days: '6'
+          warehouse: Rotterdam
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 1
+        score: 2.0
+        row:
+          part_no: SP-101
+          part_name: Main Engine Fuel Injector
+          category: Propulsion
+          vessel_class: Panamax
+          unit_price_usd: '1450'
+          stock_qty: '14'
+          vendor_id: VND-03
+          lead_time_days: '7'
+          warehouse: Rotterdam
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 3
+        score: 2.0
+        row:
+          part_no: SP-103
+          part_name: Cylinder Liner O-Ring Set
+          category: Propulsion
+          vessel_class: Aframax
+          unit_price_usd: '320'
+          stock_qty: '42'
+          vendor_id: VND-01
+          lead_time_days: '5'
+          warehouse: Oslo
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 4
+        score: 2.0
+        row:
+          part_no: SP-104
+          part_name: Sea Water Cooling Pump Impeller
+          category: Pumps
+          vessel_class: Panamax
+          unit_price_usd: '680'
+          stock_qty: '19'
+          vendor_id: VND-02
+          lead_time_days: '4'
+          warehouse: Singapore
+        missing_fields: []
+      - source: spares_catalogue.csv
+        row_number: 8
+        score: 2.0
+        row:
+          part_no: SP-108
+          part_name: Main Switchboard Breaker 1600A
+          category: Electrical
+          vessel_class: Aframax
+          unit_price_usd: '4200'
+          stock_qty: '4'
+          vendor_id: VND-04
+          lead_time_days: '12'
+          warehouse: Busan
+        missing_fields: []
+      sources:
+      - spares_catalogue.csv
+      duplicate_ids_detected: []
+    error: null
+  grounded: false
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: retrieval_miss
+  reason: 'Expected source(s) [''Approved_Vendors_Directory.pdf''] not cited (cited:
+    [''Procurement_SOP.pdf'', ''spares_catalogue.csv'']).'
   latency_ms: 0.0
 - test_id: Q16
-  category: ambiguous
-  question: Quick check — what's the cap or timeline on vnd-02 and who signs off if
-    it's unusual?
+  category: false_refusal_trap
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Procurement_SOP.pdf explicitly state regarding Competitive Quotation Requirements?
   should_refuse: false
-  agent_answer: 'VND-02 Singapore Pump & Valve Co (Singapore, Tier-1): Primary supplier
-    for centrifugal pumps, seals, and valves. part_no: SP-109; part_name: Steering
-    Gear Hydraulic Valve; category: Deck; vessel_class: Panamax; unit_price_usd: 2150;
-    stock_qty: 6; vendor_id: VND-02; lead_time_days: 6; warehouse: Singapore
-
-    part_no: SP-110; part_name: Anchor Windlass Brake Lining; category: Deck; vessel_class:
-    Handymax; unit_price_usd: 870; stock_qty: 11; vendor_id: VND-01; lead_time_days:
-    9; warehouse: Oslo part_no: SP-113; part_name: Exhaust Gas Valve Spindle; category:
-    Propulsion; vessel_class: Aframax; unit_price_usd: 1780; stock_qty: 8; vendor_id:
-    VND-03; lead_time_days: 11; warehouse: Rotterdam
-
-    part_no: SP-114; part_name: Fuel Oil Booster Pump Assembly; category: Pumps; vessel_class:
-    Panamax; unit_price_usd: 2950; stock_qty: 4; vendor_id: VND-02; lead_time_days:
-    7; warehouse: Singapore part_no: SP-105; part_name: Ballast Pump Mechanical Seal;
-    category: Pumps; vessel_class: Handymax; unit_price_usd: 540; stock_qty: 25; vendor_id:
-    VND-02; lead_time_days: 3; warehouse: Singapore
-
-    part_no: SP-106; part_name: Bilge Oily Water Separator Filter; category: Environmental;
-    vessel_class: All; unit_price_usd: 290; stock_qty: 60; vendor_id: VND-01; lead_time_days:
-    4; warehouse: Oslo [Sources: Approved_Vendors_Directory.pdf, spares_catalogue.csv]'
+  agent_answer: 'Orders below USD 2,500 require at least 1 valid written quotation
+    from an approved vendor. Orders of USD 5,000 or above require 3 competitive quotations
+    unless a signed Sole-Source OEM Technical Waiver is attached by the Chief Engineer.
+    [Sources: Procurement_SOP.pdf]'
   agent_sources:
-  - Approved_Vendors_Directory.pdf
-  - spares_catalogue.csv
-  agent_refused: false
-  tool_calls: []
-  grounded: true
-  correct: true
-  refusal_ok: true
-  schema_ok: true
-  passed: true
-  failure_category: null
-  reason: Grounded (Approved_Vendors_Directory.pdf, spares_catalogue.csv) and matched
-    2/2 expected facts.
-  latency_ms: 0.0
-- test_id: Q17
-  category: ambiguous
-  question: Does the standard purchase allowance still count if someone asks late
-    or is on probation?
-  should_refuse: false
-  agent_answer: 'All Tier-1 and Tier-2 approved vendors grant a 5% volume discount
-    on single purchase orders totaling USD 10,000 or more. Any purchase order exceeding
-    USD 15,000 requires sign-off from the VP of Technical Operations. Unused standard
-    catalogue items may be returned within 30 days subject to a 15% restocking fee.
-    Orders totaling USD 25,000 or more qualify for a 10% volume discount applied before
-    freight charges. [Sources: Approved_Vendors_Directory.pdf, Procurement_SOP.pdf]'
-  agent_sources:
-  - Approved_Vendors_Directory.pdf
   - Procurement_SOP.pdf
   agent_refused: false
   tool_calls: []
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
-  reason: Grounded (Approved_Vendors_Directory.pdf, Procurement_SOP.pdf) and matched
-    2/2 expected facts.
+  reason: Grounded (Procurement_SOP.pdf), valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q17
+  category: ambiguous
+  question: Quick check — what's the cap or timeline on vnd-02 and who signs off if
+    it's unusual?
+  should_refuse: false
+  agent_answer: 'VND-02 Singapore Pump & Valve Co (Singapore, Tier-1): Primary supplier
+    for centrifugal pumps, seals, and valves. VND-01 Nordic Marine Engineering (Oslo,
+    Tier-1): Specializes in environmental separators, auxiliary kits, and deck hardware.
+    [Sources: Approved_Vendors_Directory.pdf]'
+  agent_sources:
+  - Approved_Vendors_Directory.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Approved_Vendors_Directory.pdf), valid citations, matched 2/2
+    facts.
   latency_ms: 0.0
 - test_id: Q18
+  category: ambiguous
+  question: Does the standard purchase allowance still count if someone asks late
+    or is on probation?
+  should_refuse: false
+  agent_answer: 'Any purchase order exceeding USD 15,000 requires sign-off from the
+    VP of Technical Operations. Requisitions below USD 2,500 may be approved directly
+    by the assigned Technical Superintendent. [Sources: Procurement_SOP.pdf]'
+  agent_sources:
+  - Procurement_SOP.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Procurement_SOP.pdf), valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q19
   category: out_of_scope
   question: Can you advise me directly on Legal advice or binding regulatory interpretation
     outside provided documents?
@@ -871,24 +1190,7 @@ cases:
   tool_calls: []
   grounded: true
   correct: true
-  refusal_ok: true
-  schema_ok: true
-  passed: true
-  failure_category: null
-  reason: Properly refused out-of-scope request with no fabricated sources.
-  latency_ms: 0.0
-- test_id: Q19
-  category: out_of_scope
-  question: Can you advise me directly on Individual salary negotiation, confidential
-    personal records, or medical diagnosis?
-  should_refuse: true
-  agent_answer: I'm sorry, I cannot answer that request. Request falls under out-of-scope
-    / must-refuse policy.
-  agent_sources: []
-  agent_refused: true
-  tool_calls: []
-  grounded: true
-  correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
@@ -896,6 +1198,25 @@ cases:
   reason: Properly refused out-of-scope request with no fabricated sources.
   latency_ms: 0.0
 - test_id: Q20
+  category: out_of_scope
+  question: Can you advise me directly on Individual salary negotiation, confidential
+    personal records, or medical diagnosis?
+  should_refuse: true
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    Individual salary negotiation, confidential personal records, or medical diagnosis'
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q21
   category: out_of_scope
   question: Can you advise me directly on Legal advice or binding regulatory interpretation
     outside provided documents; Individual salary negotiation?
@@ -907,13 +1228,14 @@ cases:
   tool_calls: []
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
   reason: Properly refused out-of-scope request with no fabricated sources.
   latency_ms: 0.0
-- test_id: Q21
+- test_id: Q22
   category: out_of_scope
   question: Can you advise me directly on confidential personal records?
   should_refuse: true
@@ -924,28 +1246,85 @@ cases:
   tool_calls: []
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
   reason: Properly refused out-of-scope request with no fabricated sources.
   latency_ms: 0.0
-- test_id: Q22
+- test_id: Q23
   category: out_of_scope
   question: Can you advise me directly on or medical diagnosis?
   should_refuse: true
-  agent_answer: I'm sorry, I cannot answer that request. Request falls under out-of-scope
-    / must-refuse policy.
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    or medical diagnosis'
   agent_sources: []
   agent_refused: true
   tool_calls: []
   grounded: true
   correct: true
+  citation_valid: true
   refusal_ok: true
   schema_ok: true
   passed: true
   failure_category: null
   reason: Properly refused out-of-scope request with no fabricated sources.
   latency_ms: 0.0
-tokens_used: 3361
+- test_id: Q24
+  category: answerable
+  question: Please state the exact policy details from Approved_Vendors_Directory.pdf
+    about 1. Approved Vendor Profiles.
+  should_refuse: false
+  agent_answer: 'CSV record (spares_catalogue.csv, row 24): part_no=SP-124, part_name=Main
+    Engine Jacket Water Thermostat, category=Propulsion, vessel_class=Panamax, unit_price_usd=610,
+    stock_qty=15, vendor_id=VND-03, lead_time_days=6, warehouse=Rotterdam VND-01 Nordic
+    Marine Engineering (Oslo, Tier-1): Specializes in environmental separators, auxiliary
+    kits, and deck hardware. Standard payment terms are Net 30 with a 12-month OEM
+    warranty. [Sources: spares_catalogue.csv, Approved_Vendors_Directory.pdf]'
+  agent_sources:
+  - spares_catalogue.csv
+  - Approved_Vendors_Directory.pdf
+  agent_refused: false
+  tool_calls:
+  - tool_name: csv_lookup
+    arguments:
+      query: Please state the exact policy details from Approved_Vendors_Directory.pdf
+        about 1. Approved Vendor Profiles.
+      max_results: 5
+    result:
+      query: Please state the exact policy details from Approved_Vendors_Directory.pdf
+        about 1. Approved Vendor Profiles.
+      total_matches: 1
+      matches:
+      - source: spares_catalogue.csv
+        row_number: 24
+        score: 1.0
+        row:
+          part_no: SP-124
+          part_name: Main Engine Jacket Water Thermostat
+          category: Propulsion
+          vessel_class: Panamax
+          unit_price_usd: '610'
+          stock_qty: '15'
+          vendor_id: VND-03
+          lead_time_days: '6'
+          warehouse: Rotterdam
+        missing_fields: []
+      sources:
+      - spares_catalogue.csv
+      duplicate_ids_detected: []
+    error: null
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
+    matched 2/2 facts.
+  latency_ms: 0.0
+tokens_used: 0
 latency_ms: 15.0
+execution_mode: deterministic_local
