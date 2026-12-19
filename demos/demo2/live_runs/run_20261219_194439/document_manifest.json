@@ -1,0 +1,38 @@
+{
+  "docs_dir": "demos\\demo2\\docs",
+  "total_files_scanned": 3,
+  "loaded_count": 3,
+  "skipped_count": 0,
+  "entries": [
+    {
+      "filename": "Approved_Vendors_Directory.pdf",
+      "relative_path": "Approved_Vendors_Directory.pdf",
+      "doc_type": "pdf",
+      "size_bytes": 2121,
+      "sha256": "ce05e694fffff899c1877f8fcef9e86a0749407a9b13b8f68413346bbd0a2452",
+      "status": "loaded",
+      "pages_or_rows": 1,
+      "note": ""
+    },
+    {
+      "filename": "Procurement_SOP.pdf",
+      "relative_path": "Procurement_SOP.pdf",
+      "doc_type": "pdf",
+      "size_bytes": 1948,
+      "sha256": "e652eb066b75bfe324d3ec1a65a757cf16ab3c89aebc7bf4c66b780d47d92772",
+      "status": "loaded",
+      "pages_or_rows": 1,
+      "note": ""
+    },
+    {
+      "filename": "spares_catalogue.csv",
+      "relative_path": "spares_catalogue.csv",
+      "doc_type": "csv",
+      "size_bytes": 1978,
+      "sha256": "b59469e91ad8a2fba79f2b7ac2b0b7c825507feaba52fe4ba3263868b1e5ba67",
+      "status": "loaded",
+      "pages_or_rows": 24,
+      "note": ""
+    }
+  ]
+}

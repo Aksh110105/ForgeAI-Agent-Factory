@@ -319,7 +319,7 @@ cases:
   failure_category: null
   reason: Grounded (Benefits_and_Reimbursement_Handbook.pdf, Leave_Policy_2026.pdf),
     valid citations, matched 2/2 facts.
-  latency_ms: 16.0
+  latency_ms: 0.0
 - test_id: Q13
   category: multi_doc
   question: Comparing our documents, what are the key rules on both Commuter and Business
@@ -597,5 +597,5 @@ cases:
     2/2 facts.
   latency_ms: 0.0
 tokens_used: 0
-latency_ms: 16.0
+latency_ms: 0.0
 execution_mode: deterministic_local

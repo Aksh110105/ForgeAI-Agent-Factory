@@ -1,0 +1,171 @@
+{
+  "is_groundable": false,
+  "supported_topics": [
+    "Approved Vendor Profiles",
+    "Volume Discount Tiers",
+    "Emergency Air-Freight Surcharges",
+    "Quality Certificates and Returns",
+    "Purchase Order Approval Thresholds",
+    "Competitive Quotation Requirements",
+    "Vessel-Off-Hire (VOH) Emergency Procedures"
+  ],
+  "partially_supported_topics": [],
+  "unsupported_topics": [
+    "Part availability and lead times from the spares catalogue"
+  ],
+  "issues": [
+    "Unsupported requirement: No adequate mention of 'Part availability and lead times from the spares catalogue' was found in the docs. Do not generate answers for this topic; add source docs or refuse."
+  ],
+  "topic_details": [
+    {
+      "topic": "Approved Vendor Profiles",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Approved_Vendors_Directory.pdf",
+      "page_or_chunk_refs": [
+        "Approved_Vendors_Directory.pdf (p.1, Approved_Vendors_Directory.pdf#c3)",
+        "Approved_Vendors_Directory.pdf (p.1, Approved_Vendors_Directory.pdf#c2)"
+      ],
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf"
+      ],
+      "evidence_snippets": [
+        ", Tier-1 OEM): Certified main engine, turbocharger, and stern tube OEM supplier. Payment terms are Net 45 with a 24-month warranty. VND-04 Busan Electrical Marine (Busan, Tier-2): Supplies switchboard",
+        "VND-01 Nordic Marine Engineering (Oslo, Tier-1): Specializes in environmental separators, auxiliary kits, and deck hardware. Standard payment terms are Net 30 with a 12-month OEM warranty. VND-02 Sing"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Approved_Vendors_Directory.pdf (score=0.67, token_coverage=100%)."
+    },
+    {
+      "topic": "Volume Discount Tiers",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Approved_Vendors_Directory.pdf",
+      "page_or_chunk_refs": [
+        "Approved_Vendors_Directory.pdf (p.1, Approved_Vendors_Directory.pdf#c4)"
+      ],
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf"
+      ],
+      "evidence_snippets": [
+        "All Tier-1 and Tier-2 approved vendors grant a 5% volume discount on single purchase orders totaling USD 10,000 or more. Orders totaling USD 25,000 or more qualify for a 10% volume discount applied be"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Approved_Vendors_Directory.pdf (score=0.84, token_coverage=100%)."
+    },
+    {
+      "topic": "Emergency Air-Freight Surcharges",
+      "status": "supported",
+      "supported": true,
+      "confidence": 0.789,
+      "document": "Approved_Vendors_Directory.pdf",
+      "page_or_chunk_refs": [
+        "Approved_Vendors_Directory.pdf (p.1, Approved_Vendors_Directory.pdf#c5)",
+        "Procurement_SOP.pdf (p.1, Procurement_SOP.pdf#c4)"
+      ],
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf",
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "For urgent vessel-off-hire requisitions, approved vendors offer expedited air-freight dispatch for an 18% surcharge on item subtotal. Expedited dispatch reduces standard warehouse lead time by 50% (ro",
+        "When a critical spare failure threatens vessel departure, the Technical Superintendent may trigger the VOH Emergency Procedure. VOH orders bypass the 3-quote wait period up to USD 20,000 and must be a"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Approved_Vendors_Directory.pdf, Procurement_SOP.pdf (score=0.78, token_coverage=80%)."
+    },
+    {
+      "topic": "Quality Certificates and Returns",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Approved_Vendors_Directory.pdf",
+      "page_or_chunk_refs": [
+        "Approved_Vendors_Directory.pdf (p.1, Approved_Vendors_Directory.pdf#c6)"
+      ],
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf"
+      ],
+      "evidence_snippets": [
+        "All propulsion and safety-critical spares must ship with a Class Society Form 3.2 material certificate. Unused standard catalogue items may be returned within 30 days subject to a 15% restocking fee."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Approved_Vendors_Directory.pdf (score=0.77, token_coverage=100%)."
+    },
+    {
+      "topic": "Purchase Order Approval Thresholds",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Procurement_SOP.pdf",
+      "page_or_chunk_refs": [
+        "Procurement_SOP.pdf (p.1, Procurement_SOP.pdf#c2)",
+        "Approved_Vendors_Directory.pdf (p.1, Approved_Vendors_Directory.pdf#c4)"
+      ],
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf",
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "Requisitions below USD 2,500 may be approved directly by the assigned Technical Superintendent. Requisitions between USD 2,500 and USD 15,000 require written approval from the Fleet Procurement Manage",
+        "All Tier-1 and Tier-2 approved vendors grant a 5% volume discount on single purchase orders totaling USD 10,000 or more. Orders totaling USD 25,000 or more qualify for a 10% volume discount applied be"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Approved_Vendors_Directory.pdf, Procurement_SOP.pdf (score=0.84, token_coverage=100%)."
+    },
+    {
+      "topic": "Competitive Quotation Requirements",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Procurement_SOP.pdf",
+      "page_or_chunk_refs": [
+        "Procurement_SOP.pdf (p.1, Procurement_SOP.pdf#c3)"
+      ],
+      "evidence_sources": [
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "Orders below USD 2,500 require at least 1 valid written quotation from an approved vendor. Orders of USD 5,000 or above require 3 competitive quotations unless a signed Sole-Source OEM Technical Waive"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Procurement_SOP.pdf (score=0.82, token_coverage=100%)."
+    },
+    {
+      "topic": "Vessel-Off-Hire (VOH) Emergency Procedures",
+      "status": "supported",
+      "supported": true,
+      "confidence": 0.827,
+      "document": "Procurement_SOP.pdf",
+      "page_or_chunk_refs": [
+        "Procurement_SOP.pdf (p.1, Procurement_SOP.pdf#c4)",
+        "Approved_Vendors_Directory.pdf (p.1, Approved_Vendors_Directory.pdf#c5)"
+      ],
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf",
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "When a critical spare failure threatens vessel departure, the Technical Superintendent may trigger the VOH Emergency Procedure. VOH orders bypass the 3-quote wait period up to USD 20,000 and must be a",
+        "For urgent vessel-off-hire requisitions, approved vendors offer expedited air-freight dispatch for an 18% surcharge on item subtotal. Expedited dispatch reduces standard warehouse lead time by 50% (ro"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Approved_Vendors_Directory.pdf, Procurement_SOP.pdf (score=0.80, token_coverage=86%)."
+    },
+    {
+      "topic": "Part availability and lead times from the spares catalogue",
+      "status": "unsupported",
+      "supported": false,
+      "confidence": 1.0,
+      "document": null,
+      "page_or_chunk_refs": [],
+      "evidence_sources": [],
+      "evidence_snippets": [],
+      "recommended_action": "remove_or_add_docs",
+      "reason": "The provided snippets contain information regarding vendor certification requirements and return policies, but they do not contain any data concerning part availability or lead times."
+    }
+  ],
+  "recommended_action": "revise_requirements"
+}

@@ -1,0 +1,1 @@
+Build a travel & overtime policy assistant for shore staff and superintendents that accurately handles superseded 2024 rules versus current 2026 effective policies.

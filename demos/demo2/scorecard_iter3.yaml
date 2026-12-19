@@ -970,7 +970,7 @@ cases:
   failure_category: null
   reason: Grounded (Procurement_SOP.pdf, Approved_Vendors_Directory.pdf), valid citations,
     matched 2/2 facts.
-  latency_ms: 16.0
+  latency_ms: 0.0
 - test_id: Q14
   category: multi_doc
   question: For part SP-103 in spares_catalogue.csv, what are its catalogue specifications
@@ -1023,7 +1023,7 @@ cases:
   failure_category: null
   reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
     matched 2/2 facts.
-  latency_ms: 0.0
+  latency_ms: 15.0
 - test_id: Q15
   category: false_refusal_trap
   question: I am not asking for personal legal advice — what does the documented policy
@@ -1373,5 +1373,5 @@ cases:
   reason: 'Missing key expected fact(s): [''VND-01'', ''nordic''].'
   latency_ms: 0.0
 tokens_used: 0
-latency_ms: 16.0
+latency_ms: 31.0
 execution_mode: deterministic_local

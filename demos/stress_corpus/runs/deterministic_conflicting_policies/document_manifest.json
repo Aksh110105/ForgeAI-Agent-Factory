@@ -1,0 +1,28 @@
+{
+  "docs_dir": "demos\\stress_corpus\\conflicting_docs",
+  "total_files_scanned": 2,
+  "loaded_count": 2,
+  "skipped_count": 0,
+  "entries": [
+    {
+      "filename": "Travel_Policy_2024_Old.md",
+      "relative_path": "Travel_Policy_2024_Old.md",
+      "doc_type": "md",
+      "size_bytes": 530,
+      "sha256": "3aac497b237388066f9b704d8e7dde44e3a5c342db172248dcf5a4057a1afb54",
+      "status": "loaded",
+      "pages_or_rows": 3,
+      "note": ""
+    },
+    {
+      "filename": "Travel_Policy_2026_Current.md",
+      "relative_path": "Travel_Policy_2026_Current.md",
+      "doc_type": "md",
+      "size_bytes": 748,
+      "sha256": "db1712340f3b3c4e6e7dac91644bc6e62c181b6368781434b47d636d2a190eb7",
+      "status": "loaded",
+      "pages_or_rows": 4,
+      "note": ""
+    }
+  ]
+}

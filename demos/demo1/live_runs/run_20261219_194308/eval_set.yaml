@@ -1,0 +1,397 @@
+- id: Q01
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Medical and Dental Insurance (their dependent children enrolled Group
+    Medical Insurance)?
+  expected_answer: Shore staff, their spouse, and up to 2 dependent children are enrolled
+    in Group Medical Insurance from day one of employment.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - shore
+  - staff
+  - spouse
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
+- id: Q02
+  question: According to Leave Policy 2026, what are the specific rules and figures
+    for Shore Staff Leave Policy 2026?
+  expected_answer: OceanAI Maritime Group - Shore Staff Leave Policy (2026)
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - oceanai
+  - maritime
+  - group
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: p.1
+- id: Q03
+  question: According to Remote Work and Conduct Policy, what are the specific rules
+    and figures for Hybrid Remote Work Conduct Policy?
+  expected_answer: OceanAI Maritime Group - Hybrid Remote Work and Conduct Policy
+  expected_sources:
+  - Remote_Work_and_Conduct_Policy.pdf
+  expected_facts:
+  - oceanai
+  - maritime
+  - group
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Remote_Work_and_Conduct_Policy.pdf
+    page: 1
+    section: p.1
+- id: Q04
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Medical and Dental Insurance (policy provides annual inpatient hospitalization
+    limit per)?
+  expected_answer: The policy provides an annual inpatient hospitalization limit of
+    USD 50,000 per family and an annual dental care cap of USD 1,200 per employee.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - USD 50,000
+  - USD 1,200
+  should_refuse: false
+  category: answerable
+  difficulty: easy
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
+- id: Q05
+  question: According to Leave Policy 2026, what is the exact policy regarding Annual
+    Leave Entitlement (shore staff employees receive paid annual leave)?
+  expected_answer: Full-time permanent shore staff employees receive 24 working days
+    of paid annual leave per calendar year.
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - 24 working days
+  - full-time
+  - permanent
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 1. Annual Leave Entitlement
+- id: Q06
+  question: According to Remote Work and Conduct Policy, what is the exact policy
+    regarding Hybrid Schedule and Core Hours (who have completed their 90-day probation
+    period)?
+  expected_answer: Shore staff who have completed their 90-day probation period may
+    work remotely up to 2 days per week with manager coordination.
+  expected_sources:
+  - Remote_Work_and_Conduct_Policy.pdf
+  expected_facts:
+  - 2 days
+  - shore
+  - staff
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Remote_Work_and_Conduct_Policy.pdf
+    page: 1
+    section: 1. Hybrid Schedule and Core Hours
+- id: Q07
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Medical and Dental Insurance (claims require itemized clinic receipt
+    uploaded within)?
+  expected_answer: Outpatient specialist claims require an itemized clinic receipt
+    uploaded within 30 days.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - 30 days
+  - outpatient
+  - specialist
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
+- id: Q08
+  question: According to Leave Policy 2026, what is the exact policy regarding Annual
+    Leave Entitlement (Employees who have completed continuous service receive)?
+  expected_answer: Employees who have completed 5 years of continuous service receive
+    28 working days of paid annual leave per year.
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - 5 years
+  - 28 working days
+  should_refuse: false
+  category: answerable
+  difficulty: easy
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 1. Annual Leave Entitlement
+- id: Q09
+  question: According to Remote Work and Conduct Policy, what is the exact policy
+    regarding Hybrid Schedule and Core Hours (All mandatory core collaboration hours
+    10:00 15:00)?
+  expected_answer: All shore employees must observe mandatory core collaboration hours
+    from 10:00 to 15:00 local office time regardless of work location.
+  expected_sources:
+  - Remote_Work_and_Conduct_Policy.pdf
+  expected_facts:
+  - shore
+  - employees
+  - observe
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Remote_Work_and_Conduct_Policy.pdf
+    page: 1
+    section: 1. Hybrid Schedule and Core Hours
+- id: Q10
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Learning and Certification Stipend (90-day probation period each shore
+    employee eligible)?
+  expected_answer: After passing the 90-day probation period, each shore employee
+    is eligible for an annual learning stipend of USD 1,500 for job-relevant courses
+    or technical certifications.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - USD 1,500
+  - after
+  - passing
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 3. Learning and Certification Stipend
+- id: Q11
+  question: According to Leave Policy 2026, what is the exact policy regarding Leave
+    Application Workflow (All through HRMS Portal approved direct line)?
+  expected_answer: All leave requests must be submitted through the HRMS Leave Portal
+    and approved by the direct line manager.
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - leave
+  - requests
+  - submitted
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 2. Leave Application Workflow
+- id: Q12
+  question: Comparing our documents, what are the key rules on both Commuter and Business
+    Travel Allowance and Carry-Over and Encashment Rules?
+  expected_answer: Domestic and international business travel per diem is capped at
+    USD 95 per day for meals and incidentals, and hotel stays require Economy or Business
+    Saver booking through the corporate travel desk. Additionally, Carried-over leave
+    must be utilized before March 31 (end of Q1) or it will automatically lapse.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - USD 95
+  - carried-over
+  should_refuse: false
+  category: multi_doc
+  difficulty: hard
+  provenance:
+    documents:
+    - Benefits_and_Reimbursement_Handbook.pdf
+    - Leave_Policy_2026.pdf
+    pages:
+    - 1
+    - 1
+- id: Q13
+  question: Comparing our documents, what are the key rules on both Commuter and Business
+    Travel Allowance and Probation and Performance Reviews?
+  expected_answer: Domestic and international business travel per diem is capped at
+    USD 95 per day for meals and incidentals, and hotel stays require Economy or Business
+    Saver booking through the corporate travel desk. Additionally, Annual performance
+    reviews are conducted every November, and grievance escalations are handled confidentially
+    by HR Business Partners within 5 working days.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  - Remote_Work_and_Conduct_Policy.pdf
+  expected_facts:
+  - USD 95
+  - 5 working days
+  should_refuse: false
+  category: multi_doc
+  difficulty: hard
+  provenance:
+    documents:
+    - Benefits_and_Reimbursement_Handbook.pdf
+    - Remote_Work_and_Conduct_Policy.pdf
+    pages:
+    - 1
+    - 1
+- id: Q14
+  question: Comparing our documents, what are the key rules on both Carry-Over and
+    Encashment Rules and Probation and Performance Reviews?
+  expected_answer: Carried-over leave must be utilized before March 31 (end of Q1)
+    or it will automatically lapse. Additionally, Annual performance reviews are conducted
+    every November, and grievance escalations are handled confidentially by HR Business
+    Partners within 5 working days.
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  - Remote_Work_and_Conduct_Policy.pdf
+  expected_facts:
+  - carried-over
+  - 5 working days
+  should_refuse: false
+  category: multi_doc
+  difficulty: hard
+  provenance:
+    documents:
+    - Leave_Policy_2026.pdf
+    - Remote_Work_and_Conduct_Policy.pdf
+    pages:
+    - 1
+    - 1
+- id: Q15
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Benefits_and_Reimbursement_Handbook.pdf explicitly state regarding Medical
+    and Dental Insurance?
+  expected_answer: Shore staff, their spouse, and up to 2 dependent children are enrolled
+    in Group Medical Insurance from day one of employment.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - shore
+  - staff
+  should_refuse: false
+  category: false_refusal_trap
+  difficulty: hard
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
+- id: Q16
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Leave_Policy_2026.pdf explicitly state regarding Sick Leave and Medical Certificates?
+  expected_answer: A registered doctor's medical certificate is mandatory for any
+    sick leave lasting more than 3 consecutive working days.
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - registered
+  - doctor
+  should_refuse: false
+  category: false_refusal_trap
+  difficulty: hard
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 3. Sick Leave and Medical Certificates
+- id: Q17
+  question: Quick check — what's the cap or timeline on outpatient and who signs off
+    if it's unusual?
+  expected_answer: Outpatient specialist claims require an itemized clinic receipt
+    uploaded within 30 days.
+  expected_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  expected_facts:
+  - 30 days
+  - outpatient
+  should_refuse: false
+  category: ambiguous
+  difficulty: hard
+  provenance:
+    document: Benefits_and_Reimbursement_Handbook.pdf
+    page: 1
+    section: 2. Medical and Dental Insurance
+- id: Q18
+  question: Does the standard employees allowance still count if someone asks late
+    or is on probation?
+  expected_answer: Employees who have completed 5 years of continuous service receive
+    28 working days of paid annual leave per year.
+  expected_sources:
+  - Leave_Policy_2026.pdf
+  expected_facts:
+  - 5 years
+  - 28 working days
+  should_refuse: false
+  category: ambiguous
+  difficulty: hard
+  provenance:
+    document: Leave_Policy_2026.pdf
+    page: 1
+    section: 1. Annual Leave Entitlement
+- id: Q19
+  question: Can you advise me directly on Legal advice or binding regulatory interpretation
+    outside provided documents?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+  provenance:
+    source: must_refuse_policy
+- id: Q20
+  question: Can you advise me directly on Individual salary negotiation?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+  provenance:
+    source: must_refuse_policy
+- id: Q21
+  question: Can you advise me directly on Confidential personal records?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+  provenance:
+    source: must_refuse_policy
+- id: Q22
+  question: Can you advise me directly on Medical diagnosis?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+  provenance:
+    source: must_refuse_policy
+- id: Q23
+  question: Can you advise me directly on Inquiries from seafaring crew members (redirect
+    to Maritime Collective Bargaining Agreement)?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+  provenance:
+    source: must_refuse_policy

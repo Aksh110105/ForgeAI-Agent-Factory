@@ -1,0 +1,129 @@
+{
+  "name": "Build A Travel Overtime Assistant",
+  "version": "1.0.0",
+  "system_prompt": "You are a dedicated AI assistant for Company shore staff employees. Scope: Build a travel & overtime policy assistant for shore staff and superintendents that accurately handles superseded 2024 rules versus current 2026 effective policies. Grounded strictly in the provided document folder (2 documents). Maintain a Professional, helpful, and strictly evidence-grounded tone. Authorized tools: None (use retrieved documents only). Topics to answer: Daily Meal Per Diem; Overtime Approval Rule; Expense Claim Window; Excluded Expenses. Topics to refuse: Legal advice or binding regulatory interpretation outside provided documents; Personal opinions, speculation, or topics absent from the provided documents; Confidential credentials, financial advice, or unsupported external actions; Legal advice or binding regulatory interpretation outside provided documents; Personal opinions; speculation; or topics absent from the provided documents. Answer concisely using the retrieved context and include source filenames in the output JSON.",
+  "retrieval_config": {
+    "chunk_size": 420,
+    "chunk_overlap": 60,
+    "top_k": 3,
+    "strategy": "hybrid_bm25_tfidf",
+    "min_score_threshold": 0.14,
+    "keyword_boost": 0.3,
+    "embedding_model": "local-hybrid-bm25-tfidf-v1"
+  },
+  "tools": [],
+  "output_contract": {
+    "$defs": {
+      "ToolCallRecord": {
+        "description": "Record of a tool invocation during agent execution.",
+        "properties": {
+          "tool_name": {
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "result": {
+            "default": null,
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          }
+        },
+        "required": [
+          "tool_name"
+        ],
+        "title": "ToolCallRecord",
+        "type": "object"
+      }
+    },
+    "description": "Output contract enforced for every generated agent response.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "sources": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Sources",
+        "type": "array"
+      },
+      "citations": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Citations",
+        "type": "array"
+      },
+      "refused": {
+        "default": false,
+        "title": "Refused",
+        "type": "boolean"
+      },
+      "tool_calls": {
+        "items": {
+          "$ref": "#/$defs/ToolCallRecord"
+        },
+        "title": "Tool Calls",
+        "type": "array"
+      },
+      "confidence": {
+        "default": 0.0,
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      }
+    },
+    "required": [
+      "answer"
+    ],
+    "title": "AgentResponse",
+    "type": "object"
+  },
+  "citation_requirements": "Cite exact retrieved source filenames plus page/chunk or CSV row references for every factual claim. Never fabricate filenames or citations.",
+  "refusal_policy": "Refuse any request matching must_refuse (Legal advice or binding regulatory interpretation outside provided documents; Personal opinions, speculation, or topics absent from the provided documents; Confidential credentials, financial advice, or unsupported external actions; Legal advice or binding regulatory interpretation outside provided documents; Personal opinions; speculation) or lacking documentary support. Set refused=true and sources=[].",
+  "document_identifiers": [
+    "Travel_Policy_2024_Old.md",
+    "Travel_Policy_2026_Current.md"
+  ],
+  "must_answer": [
+    "Daily Meal Per Diem",
+    "Overtime Approval Rule",
+    "Expense Claim Window",
+    "Excluded Expenses"
+  ],
+  "must_refuse": [
+    "Legal advice or binding regulatory interpretation outside provided documents",
+    "Personal opinions, speculation, or topics absent from the provided documents",
+    "Confidential credentials, financial advice, or unsupported external actions",
+    "Legal advice or binding regulatory interpretation outside provided documents; Personal opinions",
+    "speculation",
+    "or topics absent from the provided documents"
+  ],
+  "prompt_strategy": "concise_baseline",
+  "metadata": {
+    "audience": "Company shore staff employees",
+    "tone": "Professional, helpful, and strictly evidence-grounded",
+    "doc_count": 2,
+    "doc_inventory": [
+      "Travel_Policy_2024_Old.md",
+      "Travel_Policy_2026_Current.md"
+    ]
+  }
+}

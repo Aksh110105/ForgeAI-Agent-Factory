@@ -1,0 +1,18 @@
+{
+  "run_id": "run_20261219_194440",
+  "timestamp_utc": "2026-12-19T19:44:40Z",
+  "provider": "openai",
+  "model": "gemini-3.1-flash-lite",
+  "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "execution_mode": "live_openai",
+  "enable_tournament": false,
+  "use_llm_judge": false,
+  "strict_groundability_block": false,
+  "min_eval_cases": 20,
+  "budget": {
+    "max_tokens": 60000,
+    "max_latency_seconds": 240.0,
+    "max_iterations": 3,
+    "min_improvement_delta": 0.01
+  }
+}

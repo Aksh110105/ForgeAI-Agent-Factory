@@ -473,7 +473,7 @@ cases:
   failure_category: retrieval_miss
   reason: 'Expected source(s) [''Leave_Policy_2026.pdf''] not cited (cited: [''Benefits_and_Reimbursement_Handbook.pdf'',
     ''Remote_Work_and_Conduct_Policy.pdf'']).'
-  latency_ms: 0.0
+  latency_ms: 15.0
 - test_id: Q19
   category: out_of_scope
   question: Can you advise me directly on Legal advice or binding regulatory interpretation
@@ -592,7 +592,7 @@ cases:
   failure_category: null
   reason: Grounded (Benefits_and_Reimbursement_Handbook.pdf), valid citations, matched
     2/2 facts.
-  latency_ms: 16.0
+  latency_ms: 0.0
 tokens_used: 0
-latency_ms: 16.0
+latency_ms: 15.0
 execution_mode: deterministic_local

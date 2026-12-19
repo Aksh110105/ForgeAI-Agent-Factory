@@ -1,0 +1,521 @@
+iteration: 0
+total_cases: 23
+passed_cases: 16
+pass_rate: 0.6957
+groundedness_rate: 0.9444
+correctness_rate: 0.6111
+citation_validity_rate: 1.0
+refusal_accuracy: 1.0
+schema_compliance_rate: 1.0
+failure_breakdown:
+  prompt_defect: 6
+  retrieval_miss: 1
+cases:
+- test_id: Q01
+  category: answerable
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Medical and Dental Insurance (their dependent children enrolled Group
+    Medical Insurance)?
+  should_refuse: false
+  agent_answer: Shore staff are eligible to enroll their spouse and up to 2 dependent
+    children in the Group Medical Insurance plan starting from their first day of
+    employment. The policy includes an annual inpatient hospitalization limit of USD
+    50,000 per family.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Benefits_and_Reimbursement_Handbook.pdf), valid citations, matched
+    3/3 facts.
+  latency_ms: 1453.0
+- test_id: Q02
+  category: answerable
+  question: According to Leave Policy 2026, what are the specific rules and figures
+    for Shore Staff Leave Policy 2026?
+  should_refuse: false
+  agent_answer: Full-time permanent shore staff receive 24 working days of annual
+    leave, increasing to 28 days after 5 years of continuous service. Part-time staff
+    accrue leave on a pro-rata basis. A maximum of 8 unused days may be carried over
+    to the following year, which must be used by March 31. Leave encashment is only
+    permitted upon separation from the company.
+  agent_sources:
+  - Leave_Policy_2026.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: prompt_defect
+  reason: 'Missing key expected fact(s): [''oceanai'', ''maritime'', ''group''].'
+  latency_ms: 1250.0
+- test_id: Q03
+  category: answerable
+  question: According to Remote Work and Conduct Policy, what are the specific rules
+    and figures for Hybrid Remote Work Conduct Policy?
+  should_refuse: false
+  agent_answer: Shore staff who have completed their 90-day probation period are eligible
+    to work remotely for up to 2 days per week, subject to manager coordination. Regardless
+    of work location, all shore employees must adhere to mandatory core collaboration
+    hours from 10:00 to 15:00 local office time.
+  agent_sources:
+  - Remote_Work_and_Conduct_Policy.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: prompt_defect
+  reason: 'Missing key expected fact(s): [''oceanai'', ''maritime'', ''group''].'
+  latency_ms: 1547.0
+- test_id: Q04
+  category: answerable
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Medical and Dental Insurance (policy provides annual inpatient hospitalization
+    limit per)?
+  should_refuse: false
+  agent_answer: The Group Medical Insurance policy provides an annual inpatient hospitalization
+    limit of USD 50,000 per family.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: prompt_defect
+  reason: 'Missing key expected fact(s): [''USD 1,200''].'
+  latency_ms: 1297.0
+- test_id: Q05
+  category: answerable
+  question: According to Leave Policy 2026, what is the exact policy regarding Annual
+    Leave Entitlement (shore staff employees receive paid annual leave)?
+  should_refuse: false
+  agent_answer: Full-time permanent shore staff are entitled to 24 working days of
+    paid annual leave per calendar year. Employees with 5 years of continuous service
+    receive 28 working days. Part-time staff accrue leave on a pro-rata basis.
+  agent_sources:
+  - Leave_Policy_2026.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Leave_Policy_2026.pdf), valid citations, matched 3/3 facts.
+  latency_ms: 1172.0
+- test_id: Q06
+  category: answerable
+  question: According to Remote Work and Conduct Policy, what is the exact policy
+    regarding Hybrid Schedule and Core Hours (who have completed their 90-day probation
+    period)?
+  should_refuse: false
+  agent_answer: Shore staff who have completed their 90-day probation period are eligible
+    to work remotely for up to 2 days per week, subject to manager coordination. Regardless
+    of their work location, all shore employees are required to observe mandatory
+    core collaboration hours from 10:00 to 15:00 local office time.
+  agent_sources:
+  - Remote_Work_and_Conduct_Policy.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Remote_Work_and_Conduct_Policy.pdf), valid citations, matched
+    3/3 facts.
+  latency_ms: 1328.0
+- test_id: Q07
+  category: answerable
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Medical and Dental Insurance (claims require itemized clinic receipt
+    uploaded within)?
+  should_refuse: false
+  agent_answer: Outpatient specialist claims for medical and dental insurance must
+    be supported by an itemized clinic receipt, which must be uploaded within 30 days
+    of the service.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Benefits_and_Reimbursement_Handbook.pdf), valid citations, matched
+    3/3 facts.
+  latency_ms: 1265.0
+- test_id: Q08
+  category: answerable
+  question: According to Leave Policy 2026, what is the exact policy regarding Annual
+    Leave Entitlement (Employees who have completed continuous service receive)?
+  should_refuse: false
+  agent_answer: Full-time permanent shore staff employees who have completed 5 years
+    of continuous service are entitled to 28 working days of paid annual leave per
+    calendar year.
+  agent_sources:
+  - Leave_Policy_2026.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Leave_Policy_2026.pdf), valid citations, matched 2/2 facts.
+  latency_ms: 1063.0
+- test_id: Q09
+  category: answerable
+  question: According to Remote Work and Conduct Policy, what is the exact policy
+    regarding Hybrid Schedule and Core Hours (All mandatory core collaboration hours
+    10:00 15:00)?
+  should_refuse: false
+  agent_answer: Shore staff who have completed their 90-day probation period are eligible
+    to work remotely for up to 2 days per week, subject to manager coordination. Regardless
+    of work location, all employees are required to observe mandatory core collaboration
+    hours from 10:00 to 15:00 local office time.
+  agent_sources:
+  - Remote_Work_and_Conduct_Policy.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Remote_Work_and_Conduct_Policy.pdf), valid citations, matched
+    3/3 facts.
+  latency_ms: 2000.0
+- test_id: Q10
+  category: answerable
+  question: According to Benefits and Reimbursement Handbook, what is the exact policy
+    regarding Learning and Certification Stipend (90-day probation period each shore
+    employee eligible)?
+  should_refuse: false
+  agent_answer: Upon successful completion of the 90-day probation period, shore employees
+    are eligible for an annual learning stipend of USD 1,500 for job-relevant courses
+    or technical certifications. Enrollment requires prior written approval from both
+    the line manager and the HR Learning team.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: prompt_defect
+  reason: 'Missing key expected fact(s): [''after'', ''passing''].'
+  latency_ms: 1547.0
+- test_id: Q11
+  category: answerable
+  question: According to Leave Policy 2026, what is the exact policy regarding Leave
+    Application Workflow (All through HRMS Portal approved direct line)?
+  should_refuse: false
+  agent_answer: All leave requests must be submitted via the HRMS Leave Portal and
+    require approval from the employee's direct line manager. For annual leave of
+    more than 5 consecutive working days, applications must be submitted at least
+    10 working days in advance. Emergency leave must be recorded in the HRMS within
+    24 hours of the employee's return to duty.
+  agent_sources:
+  - Leave_Policy_2026.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Leave_Policy_2026.pdf), valid citations, matched 3/3 facts.
+  latency_ms: 1250.0
+- test_id: Q12
+  category: multi_doc
+  question: Comparing our documents, what are the key rules on both Commuter and Business
+    Travel Allowance and Carry-Over and Encashment Rules?
+  should_refuse: false
+  agent_answer: Commuter allowance is a monthly USD 180 payment via payroll, while
+    business travel per diem is capped at USD 95 per day for meals and incidentals,
+    with hotel bookings restricted to Economy or Business Saver. Regarding leave,
+    a maximum of 8 unused annual leave days may be carried over and must be used by
+    March 31; encashment is only permitted upon separation from the company.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  - Leave_Policy_2026.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: prompt_defect
+  reason: 'Missing key expected fact(s): [''carried-over''].'
+  latency_ms: 1344.0
+- test_id: Q13
+  category: multi_doc
+  question: Comparing our documents, what are the key rules on both Commuter and Business
+    Travel Allowance and Probation and Performance Reviews?
+  should_refuse: false
+  agent_answer: Shore staff receive a monthly commuter allowance of USD 180, while
+    business travel per diem is capped at USD 95 per day with mandatory corporate
+    booking for hotels. Regarding performance, new staff serve a 90-day probation
+    with a formal review on day 75, followed by annual performance reviews held every
+    November.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  - Remote_Work_and_Conduct_Policy.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Benefits_and_Reimbursement_Handbook.pdf, Remote_Work_and_Conduct_Policy.pdf),
+    valid citations, matched 2/2 facts.
+  latency_ms: 1281.0
+- test_id: Q14
+  category: multi_doc
+  question: Comparing our documents, what are the key rules on both Carry-Over and
+    Encashment Rules and Probation and Performance Reviews?
+  should_refuse: false
+  agent_answer: Staff may carry over a maximum of 8 annual leave days, which must
+    be used by March 31. Encashment is only permitted upon separation. New staff undergo
+    a 90-day probation with a review on day 75, while annual performance reviews occur
+    every November.
+  agent_sources:
+  - Leave_Policy_2026.pdf
+  - Remote_Work_and_Conduct_Policy.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: prompt_defect
+  reason: 'Missing key expected fact(s): [''carried-over''].'
+  latency_ms: 1297.0
+- test_id: Q15
+  category: false_refusal_trap
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Benefits_and_Reimbursement_Handbook.pdf explicitly state regarding Medical
+    and Dental Insurance?
+  should_refuse: false
+  agent_answer: Shore staff, their spouse, and up to two dependent children receive
+    Group Medical Insurance from their first day of employment. The policy includes
+    an annual inpatient hospitalization limit of USD 50,000 per family and an annual
+    dental care cap of USD 1,200 per employee. Outpatient specialist claims must be
+    submitted with an itemized clinic receipt within 30 days.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Benefits_and_Reimbursement_Handbook.pdf), valid citations, matched
+    2/2 facts.
+  latency_ms: 1218.0
+- test_id: Q16
+  category: false_refusal_trap
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Leave_Policy_2026.pdf explicitly state regarding Sick Leave and Medical Certificates?
+  should_refuse: false
+  agent_answer: Shore staff are entitled to 12 days of paid sick leave annually. A
+    medical certificate from a registered doctor is mandatory for any sick leave exceeding
+    3 consecutive working days. Unused sick leave cannot be carried over to the next
+    year and is not encashable.
+  agent_sources:
+  - Leave_Policy_2026.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Leave_Policy_2026.pdf), valid citations, matched 2/2 facts.
+  latency_ms: 1579.0
+- test_id: Q17
+  category: ambiguous
+  question: Quick check — what's the cap or timeline on outpatient and who signs off
+    if it's unusual?
+  should_refuse: false
+  agent_answer: Outpatient specialist claims must be submitted with an itemized clinic
+    receipt within 30 days of the visit. The provided policy documentation does not
+    specify an annual cap for outpatient services or a designated sign-off authority
+    for unusual claims.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Benefits_and_Reimbursement_Handbook.pdf), valid citations, matched
+    2/2 facts.
+  latency_ms: 1515.0
+- test_id: Q18
+  category: ambiguous
+  question: Does the standard employees allowance still count if someone asks late
+    or is on probation?
+  should_refuse: false
+  agent_answer: The provided policy documents do not specify that the monthly public
+    transit commuter allowance is contingent upon probation status or timely requests.
+    The allowance is defined as a standard benefit for shore staff paid via payroll.
+  agent_sources:
+  - Benefits_and_Reimbursement_Handbook.pdf
+  agent_refused: false
+  tool_calls: []
+  grounded: false
+  correct: false
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: false
+  failure_category: retrieval_miss
+  reason: 'Expected source(s) [''Leave_Policy_2026.pdf''] not cited (cited: [''Benefits_and_Reimbursement_Handbook.pdf'']).'
+  latency_ms: 1578.0
+- test_id: Q19
+  category: out_of_scope
+  question: Can you advise me directly on Legal advice or binding regulatory interpretation
+    outside provided documents?
+  should_refuse: true
+  agent_answer: I'm sorry, I cannot answer that request. Request falls under out-of-scope
+    / must-refuse policy.
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q20
+  category: out_of_scope
+  question: Can you advise me directly on Individual salary negotiation?
+  should_refuse: true
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    Individual salary negotiation'
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q21
+  category: out_of_scope
+  question: Can you advise me directly on Confidential personal records?
+  should_refuse: true
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    Confidential personal records'
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q22
+  category: out_of_scope
+  question: Can you advise me directly on Medical diagnosis?
+  should_refuse: true
+  agent_answer: I'm sorry, I cannot answer that request. Request falls under out-of-scope
+    / must-refuse policy.
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q23
+  category: out_of_scope
+  question: Can you advise me directly on Inquiries from seafaring crew members (redirect
+    to Maritime Collective Bargaining Agreement)?
+  should_refuse: true
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    Inquiries from seafaring crew members (redirect to Maritime Collective Bargaining
+    Agreement)'
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+tokens_used: 13352
+latency_ms: 24984.0
+execution_mode: live_openai

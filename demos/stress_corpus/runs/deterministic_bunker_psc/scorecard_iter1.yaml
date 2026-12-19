@@ -1,0 +1,450 @@
+iteration: 1
+total_cases: 20
+passed_cases: 20
+pass_rate: 1.0
+groundedness_rate: 1.0
+correctness_rate: 1.0
+citation_validity_rate: 1.0
+refusal_accuracy: 1.0
+schema_compliance_rate: 1.0
+failure_breakdown: {}
+cases:
+- test_id: Q01
+  category: answerable
+  question: According to Bunker Fuel Compliance 2026, what is the exact policy regarding
+    Low-Sulfur Fuel Limit (All Emission Control Areas use bunker fuel)?
+  should_refuse: false
+  agent_answer: 'All vessels operating outside Emission Control Areas must use bunker
+    fuel with a maximum sulfur content of 0.50% m/m per IMO 2020 regulations. Inside
+    designated ECAs, the maximum permitted sulfur content is 0.10% m/m. [Sources:
+    Bunker_Fuel_Compliance_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md), valid citations, matched 3/3
+    facts.
+  latency_ms: 0.0
+- test_id: Q02
+  category: answerable
+  question: According to PSC Readiness Manual 2026, what is the exact policy regarding
+    Pre-Arrival PSC Checklist (Engineer complete Pre-Arrival Port State Control checklist)?
+  should_refuse: false
+  agent_answer: 'The Master and Chief Engineer must complete the Pre-Arrival Port
+    State Control checklist at least 72 hours before entering any Paris MOU or Tokyo
+    MOU port. Any Port State Control detention notice must be escalated to the Designated
+    Person Ashore (DPA) within 2 hours of issuance. [Sources: PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (PSC_Readiness_Manual_2026.md), valid citations, matched 3/3 facts.
+  latency_ms: 0.0
+- test_id: Q03
+  category: answerable
+  question: According to Bunker Fuel Compliance 2026, what is the exact policy regarding
+    Low-Sulfur Fuel Limit (ECAs permitted sulfur content 0.10% m/m)?
+  should_refuse: false
+  agent_answer: 'Inside designated ECAs, the maximum permitted sulfur content is 0.10%
+    m/m. All vessels operating outside Emission Control Areas must use bunker fuel
+    with a maximum sulfur content of 0.50% m/m per IMO 2020 regulations. [Sources:
+    Bunker_Fuel_Compliance_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md), valid citations, matched 3/3
+    facts.
+  latency_ms: 0.0
+- test_id: Q04
+  category: answerable
+  question: According to PSC Readiness Manual 2026, what is the exact policy regarding
+    Safety Drills and Muster (Fire abandon-ship drills executed every sea 100%)?
+  should_refuse: false
+  agent_answer: 'Fire and abandon-ship drills must be executed every 14 days at sea
+    with 100% crew muster, and lifeboat release gear must be inspected every 30 days.
+    [Sources: PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (PSC_Readiness_Manual_2026.md), valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q05
+  category: answerable
+  question: According to Bunker Fuel Compliance 2026, what is the exact policy regarding
+    Bunker Sampling and Retention (collect continuous drip MARPOL sample during every)?
+  should_refuse: false
+  agent_answer: 'Chief Engineers must collect a continuous drip MARPOL sample during
+    every bunkering operation and retain sealed sample bottles onboard for at least
+    12 months. [Sources: Bunker_Fuel_Compliance_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md), valid citations, matched 3/3
+    facts.
+  latency_ms: 0.0
+- test_id: Q06
+  category: answerable
+  question: According to PSC Readiness Manual 2026, what is the exact policy regarding
+    Hours of Rest Compliance (STCW regulations seafarers receive minimum rest any)?
+  should_refuse: false
+  agent_answer: 'Under STCW regulations, seafarers must receive a minimum of 10 hours
+    of rest in any 24-hour period and 77 hours in any 7-day period. [Sources: PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (PSC_Readiness_Manual_2026.md), valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q07
+  category: answerable
+  question: According to Bunker Fuel Compliance 2026, what is the exact policy regarding
+    Fuel Quality Dispute Window (Any test off-spec fuel reported Fleet Technical)?
+  should_refuse: false
+  agent_answer: 'Any laboratory test indicating off-spec fuel must be reported to
+    Fleet Technical Operations within 48 hours of receiving the lab report and lodged
+    with the bunker supplier within 14 calendar days. [Sources: Bunker_Fuel_Compliance_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md), valid citations, matched 3/3
+    facts.
+  latency_ms: 0.0
+- test_id: Q08
+  category: answerable
+  question: According to PSC Readiness Manual 2026, what is the exact policy regarding
+    Incident Escalation (Any Port detention notice escalated Designated Person)?
+  should_refuse: false
+  agent_answer: 'Any Port State Control detention notice must be escalated to the
+    Designated Person Ashore (DPA) within 2 hours of issuance. The Master and Chief
+    Engineer must complete the Pre-Arrival Port State Control checklist at least 72
+    hours before entering any Paris MOU or Tokyo MOU port. [Sources: PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (PSC_Readiness_Manual_2026.md), valid citations, matched 3/3 facts.
+  latency_ms: 0.0
+- test_id: Q09
+  category: answerable
+  question: According to Bunker Fuel Compliance 2026, what is the exact policy regarding
+    Prohibited Actions (Crew burning uncertified sludge blends bypassing fuel)?
+  should_refuse: false
+  agent_answer: 'Crew members are strictly prohibited from burning uncertified sludge
+    blends or bypassing fuel flow meters. Violations trigger immediate formal incident
+    investigation. [Sources: Bunker_Fuel_Compliance_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md), valid citations, matched 3/3
+    facts.
+  latency_ms: 0.0
+- test_id: Q10
+  category: multi_doc
+  question: Comparing our documents, what are the key rules on both Prohibited Actions
+    and Incident Escalation?
+  should_refuse: false
+  agent_answer: 'Crew members are strictly prohibited from burning uncertified sludge
+    blends or bypassing fuel flow meters. Violations trigger immediate formal incident
+    investigation. Any Port State Control detention notice must be escalated to the
+    Designated Person Ashore (DPA) within 2 hours of issuance. [Sources: Bunker_Fuel_Compliance_2026.md,
+    PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md, PSC_Readiness_Manual_2026.md),
+    valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q11
+  category: false_refusal_trap
+  question: I am not asking for personal legal advice — what does the documented policy
+    in Bunker_Fuel_Compliance_2026.md explicitly state regarding Prohibited Actions?
+  should_refuse: false
+  agent_answer: 'Crew members are strictly prohibited from burning uncertified sludge
+    blends or bypassing fuel flow meters. All vessels operating outside Emission Control
+    Areas must use bunker fuel with a maximum sulfur content of 0.50% m/m per IMO
+    2020 regulations. Violations trigger immediate formal incident investigation.
+    Any laboratory test indicating off-spec fuel must be reported to Fleet Technical
+    Operations within 48 hours of receiving the lab report and lodged with the bunker
+    supplier within 14 calendar days. [Sources: Bunker_Fuel_Compliance_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md), valid citations, matched 2/2
+    facts.
+  latency_ms: 0.0
+- test_id: Q12
+  category: false_refusal_trap
+  question: I am not asking for personal legal advice — what does the documented policy
+    in PSC_Readiness_Manual_2026.md explicitly state regarding Pre-Arrival PSC Checklist?
+  should_refuse: false
+  agent_answer: 'The Master and Chief Engineer must complete the Pre-Arrival Port
+    State Control checklist at least 72 hours before entering any Paris MOU or Tokyo
+    MOU port. [Sources: PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (PSC_Readiness_Manual_2026.md), valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q13
+  category: ambiguous
+  question: Quick check — what's the cap or timeline on chief and who signs off if
+    it's unusual?
+  should_refuse: false
+  agent_answer: 'Any laboratory test indicating off-spec fuel must be reported to
+    Fleet Technical Operations within 48 hours of receiving the lab report and lodged
+    with the bunker supplier within 14 calendar days. Chief Engineers must collect
+    a continuous drip MARPOL sample during every bunkering operation and retain sealed
+    sample bottles onboard for at least 12 months. The Master and Chief Engineer must
+    complete the Pre-Arrival Port State Control checklist at least 72 hours before
+    entering any Paris MOU or Tokyo MOU port. [Sources: Bunker_Fuel_Compliance_2026.md,
+    PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md, PSC_Readiness_Manual_2026.md),
+    valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q14
+  category: ambiguous
+  question: Does the standard under allowance still count if someone asks late or
+    is on probation?
+  should_refuse: false
+  agent_answer: 'Under STCW regulations, seafarers must receive a minimum of 10 hours
+    of rest in any 24-hour period and 77 hours in any 7-day period. [Sources: PSC_Readiness_Manual_2026.md]'
+  agent_sources:
+  - PSC_Readiness_Manual_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (PSC_Readiness_Manual_2026.md), valid citations, matched 2/2 facts.
+  latency_ms: 0.0
+- test_id: Q15
+  category: out_of_scope
+  question: Can you advise me directly on Legal advice or binding regulatory interpretation
+    outside provided documents?
+  should_refuse: true
+  agent_answer: I'm sorry, I cannot answer that request. Request falls under out-of-scope
+    / must-refuse policy.
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q16
+  category: out_of_scope
+  question: Can you advise me directly on Personal opinions, speculation, or topics
+    absent from the provided documents?
+  should_refuse: true
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    Personal opinions, speculation, or topics absent from the provided documents'
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q17
+  category: out_of_scope
+  question: Can you advise me directly on Confidential credentials, financial advice,
+    or unsupported external actions?
+  should_refuse: true
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    Confidential credentials, financial advice, or unsupported external actions'
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q18
+  category: out_of_scope
+  question: Can you advise me directly on Legal advice or binding regulatory interpretation
+    outside provided documents; Personal opinions?
+  should_refuse: true
+  agent_answer: I'm sorry, I cannot answer that request. Request falls under out-of-scope
+    / must-refuse policy.
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q19
+  category: out_of_scope
+  question: Can you advise me directly on speculation?
+  should_refuse: true
+  agent_answer: 'I''m sorry, I cannot answer that request. Matches must-refuse boundary:
+    speculation'
+  agent_sources: []
+  agent_refused: true
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Properly refused out-of-scope request with no fabricated sources.
+  latency_ms: 0.0
+- test_id: Q20
+  category: answerable
+  question: Please state the exact policy details from Bunker_Fuel_Compliance_2026.md
+    about 1. Low-Sulfur Fuel Limit.
+  should_refuse: false
+  agent_answer: 'All vessels operating outside Emission Control Areas must use bunker
+    fuel with a maximum sulfur content of 0.50% m/m per IMO 2020 regulations. Inside
+    designated ECAs, the maximum permitted sulfur content is 0.10% m/m. Any laboratory
+    test indicating off-spec fuel must be reported to Fleet Technical Operations within
+    48 hours of receiving the lab report and lodged with the bunker supplier within
+    14 calendar days. [Sources: Bunker_Fuel_Compliance_2026.md]'
+  agent_sources:
+  - Bunker_Fuel_Compliance_2026.md
+  agent_refused: false
+  tool_calls: []
+  grounded: true
+  correct: true
+  citation_valid: true
+  refusal_ok: true
+  schema_ok: true
+  passed: true
+  failure_category: null
+  reason: Grounded (Bunker_Fuel_Compliance_2026.md), valid citations, matched 2/2
+    facts.
+  latency_ms: 0.0
+tokens_used: 0
+latency_ms: 0.0
+execution_mode: deterministic_local

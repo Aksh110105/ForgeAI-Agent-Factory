@@ -87,7 +87,7 @@ cases:
   failure_category: null
   reason: Grounded (Remote_Work_and_Conduct_Policy.pdf, Leave_Policy_2026.pdf), valid
     citations, matched 3/3 facts.
-  latency_ms: 0.0
+  latency_ms: 16.0
 - test_id: Q04
   category: answerable
   question: According to Benefits and Reimbursement Handbook, what is the exact policy
@@ -598,5 +598,5 @@ cases:
     2/2 facts.
   latency_ms: 0.0
 tokens_used: 0
-latency_ms: 0.0
+latency_ms: 16.0
 execution_mode: deterministic_local

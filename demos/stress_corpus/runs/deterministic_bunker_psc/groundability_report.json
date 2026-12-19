@@ -1,0 +1,194 @@
+{
+  "is_groundable": true,
+  "supported_topics": [
+    "maritime bunker fuel compliance",
+    "Port State Control readiness questions",
+    "Low-Sulfur Fuel Limit",
+    "Bunker Sampling and Retention",
+    "Fuel Quality Dispute Window",
+    "Prohibited Actions",
+    "Pre-Arrival PSC Checklist",
+    "Safety Drills and Muster",
+    "Hours of Rest Compliance"
+  ],
+  "partially_supported_topics": [],
+  "unsupported_topics": [],
+  "issues": [],
+  "topic_details": [
+    {
+      "topic": "maritime bunker fuel compliance",
+      "status": "supported",
+      "supported": true,
+      "confidence": 0.625,
+      "document": "Bunker_Fuel_Compliance_2026.md",
+      "page_or_chunk_refs": [
+        "Bunker_Fuel_Compliance_2026.md (3. Fuel Quality Dispute Window, Bunker_Fuel_Compliance_2026.md#c3)",
+        "Bunker_Fuel_Compliance_2026.md (1. Low-Sulfur Fuel Limit, Bunker_Fuel_Compliance_2026.md#c1)"
+      ],
+      "evidence_sources": [
+        "Bunker_Fuel_Compliance_2026.md"
+      ],
+      "evidence_snippets": [
+        "Any laboratory test indicating off-spec fuel must be reported to Fleet Technical Operations within 48 hours of receiving the lab report and lodged with the bunker supplier within 14 calendar days.",
+        "All vessels operating outside Emission Control Areas must use bunker fuel with a maximum sulfur content of 0.50% m/m per IMO 2020 regulations. Inside designated ECAs, the maximum permitted sulfur cont"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Bunker_Fuel_Compliance_2026.md (score=0.52, token_coverage=75%)."
+    },
+    {
+      "topic": "Port State Control readiness questions",
+      "status": "supported",
+      "supported": true,
+      "confidence": 0.685,
+      "document": "PSC_Readiness_Manual_2026.md",
+      "page_or_chunk_refs": [
+        "PSC_Readiness_Manual_2026.md (4. Incident Escalation, PSC_Readiness_Manual_2026.md#c4)",
+        "PSC_Readiness_Manual_2026.md (1. Pre-Arrival PSC Checklist, PSC_Readiness_Manual_2026.md#c1)"
+      ],
+      "evidence_sources": [
+        "PSC_Readiness_Manual_2026.md"
+      ],
+      "evidence_snippets": [
+        "Any Port State Control detention notice must be escalated to the Designated Person Ashore (DPA) within 2 hours of issuance.",
+        "The Master and Chief Engineer must complete the Pre-Arrival Port State Control checklist at least 72 hours before entering any Paris MOU or Tokyo MOU port."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by PSC_Readiness_Manual_2026.md (score=0.63, token_coverage=75%)."
+    },
+    {
+      "topic": "Low-Sulfur Fuel Limit",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Bunker_Fuel_Compliance_2026.md",
+      "page_or_chunk_refs": [
+        "Bunker_Fuel_Compliance_2026.md (1. Low-Sulfur Fuel Limit, Bunker_Fuel_Compliance_2026.md#c1)",
+        "Bunker_Fuel_Compliance_2026.md (3. Fuel Quality Dispute Window, Bunker_Fuel_Compliance_2026.md#c3)"
+      ],
+      "evidence_sources": [
+        "Bunker_Fuel_Compliance_2026.md"
+      ],
+      "evidence_snippets": [
+        "All vessels operating outside Emission Control Areas must use bunker fuel with a maximum sulfur content of 0.50% m/m per IMO 2020 regulations. Inside designated ECAs, the maximum permitted sulfur cont",
+        "Any laboratory test indicating off-spec fuel must be reported to Fleet Technical Operations within 48 hours of receiving the lab report and lodged with the bunker supplier within 14 calendar days."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Bunker_Fuel_Compliance_2026.md (score=0.82, token_coverage=100%)."
+    },
+    {
+      "topic": "Bunker Sampling and Retention",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Bunker_Fuel_Compliance_2026.md",
+      "page_or_chunk_refs": [
+        "Bunker_Fuel_Compliance_2026.md (2. Bunker Sampling and Retention, Bunker_Fuel_Compliance_2026.md#c2)",
+        "Bunker_Fuel_Compliance_2026.md (3. Fuel Quality Dispute Window, Bunker_Fuel_Compliance_2026.md#c3)"
+      ],
+      "evidence_sources": [
+        "Bunker_Fuel_Compliance_2026.md"
+      ],
+      "evidence_snippets": [
+        "Chief Engineers must collect a continuous drip MARPOL sample during every bunkering operation and retain sealed sample bottles onboard for at least 12 months.",
+        "Any laboratory test indicating off-spec fuel must be reported to Fleet Technical Operations within 48 hours of receiving the lab report and lodged with the bunker supplier within 14 calendar days."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Bunker_Fuel_Compliance_2026.md (score=0.75, token_coverage=100%)."
+    },
+    {
+      "topic": "Fuel Quality Dispute Window",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Bunker_Fuel_Compliance_2026.md",
+      "page_or_chunk_refs": [
+        "Bunker_Fuel_Compliance_2026.md (3. Fuel Quality Dispute Window, Bunker_Fuel_Compliance_2026.md#c3)",
+        "Bunker_Fuel_Compliance_2026.md (1. Low-Sulfur Fuel Limit, Bunker_Fuel_Compliance_2026.md#c1)"
+      ],
+      "evidence_sources": [
+        "Bunker_Fuel_Compliance_2026.md"
+      ],
+      "evidence_snippets": [
+        "Any laboratory test indicating off-spec fuel must be reported to Fleet Technical Operations within 48 hours of receiving the lab report and lodged with the bunker supplier within 14 calendar days.",
+        "All vessels operating outside Emission Control Areas must use bunker fuel with a maximum sulfur content of 0.50% m/m per IMO 2020 regulations. Inside designated ECAs, the maximum permitted sulfur cont"
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Bunker_Fuel_Compliance_2026.md (score=0.78, token_coverage=100%)."
+    },
+    {
+      "topic": "Prohibited Actions",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "Bunker_Fuel_Compliance_2026.md",
+      "page_or_chunk_refs": [
+        "Bunker_Fuel_Compliance_2026.md (4. Prohibited Actions, Bunker_Fuel_Compliance_2026.md#c4)"
+      ],
+      "evidence_sources": [
+        "Bunker_Fuel_Compliance_2026.md"
+      ],
+      "evidence_snippets": [
+        "Crew members are strictly prohibited from burning uncertified sludge blends or bypassing fuel flow meters. Violations trigger immediate formal incident investigation."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by Bunker_Fuel_Compliance_2026.md (score=0.78, token_coverage=100%)."
+    },
+    {
+      "topic": "Pre-Arrival PSC Checklist",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "PSC_Readiness_Manual_2026.md",
+      "page_or_chunk_refs": [
+        "PSC_Readiness_Manual_2026.md (1. Pre-Arrival PSC Checklist, PSC_Readiness_Manual_2026.md#c1)"
+      ],
+      "evidence_sources": [
+        "PSC_Readiness_Manual_2026.md"
+      ],
+      "evidence_snippets": [
+        "The Master and Chief Engineer must complete the Pre-Arrival Port State Control checklist at least 72 hours before entering any Paris MOU or Tokyo MOU port."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by PSC_Readiness_Manual_2026.md (score=0.90, token_coverage=100%)."
+    },
+    {
+      "topic": "Safety Drills and Muster",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "PSC_Readiness_Manual_2026.md",
+      "page_or_chunk_refs": [
+        "PSC_Readiness_Manual_2026.md (2. Safety Drills and Muster, PSC_Readiness_Manual_2026.md#c2)"
+      ],
+      "evidence_sources": [
+        "PSC_Readiness_Manual_2026.md"
+      ],
+      "evidence_snippets": [
+        "Fire and abandon-ship drills must be executed every 14 days at sea with 100% crew muster, and lifeboat release gear must be inspected every 30 days."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by PSC_Readiness_Manual_2026.md (score=0.84, token_coverage=100%)."
+    },
+    {
+      "topic": "Hours of Rest Compliance",
+      "status": "supported",
+      "supported": true,
+      "confidence": 1.0,
+      "document": "PSC_Readiness_Manual_2026.md",
+      "page_or_chunk_refs": [
+        "PSC_Readiness_Manual_2026.md (3. Hours of Rest Compliance, PSC_Readiness_Manual_2026.md#c3)",
+        "PSC_Readiness_Manual_2026.md (4. Incident Escalation, PSC_Readiness_Manual_2026.md#c4)"
+      ],
+      "evidence_sources": [
+        "PSC_Readiness_Manual_2026.md"
+      ],
+      "evidence_snippets": [
+        "Under STCW regulations, seafarers must receive a minimum of 10 hours of rest in any 24-hour period and 77 hours in any 7-day period.",
+        "Any Port State Control detention notice must be escalated to the Designated Person Ashore (DPA) within 2 hours of issuance."
+      ],
+      "recommended_action": "proceed",
+      "reason": "Supported by PSC_Readiness_Manual_2026.md (score=0.80, token_coverage=100%)."
+    }
+  ],
+  "recommended_action": "proceed"
+}

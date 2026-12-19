@@ -783,7 +783,7 @@ cases:
   failure_category: null
   reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
     matched 3/3 facts.
-  latency_ms: 0.0
+  latency_ms: 15.0
 - test_id: Q10
   category: tool_use
   question: What are the details, unit_price_usd, and stock_qty for SP-101 (Main Engine
@@ -960,7 +960,7 @@ cases:
   failure_category: null
   reason: Grounded (Procurement_SOP.pdf, Approved_Vendors_Directory.pdf), valid citations,
     matched 2/2 facts.
-  latency_ms: 15.0
+  latency_ms: 0.0
 - test_id: Q14
   category: multi_doc
   question: For part SP-103 in spares_catalogue.csv, what are its catalogue specifications

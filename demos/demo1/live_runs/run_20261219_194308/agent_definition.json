@@ -1,0 +1,137 @@
+{
+  "name": "Shore Staff HR Policy Assistant",
+  "version": "1.0.3",
+  "system_prompt": "You are the OceanAI HR Policy Assistant for shore staff. Your purpose is to provide concise, evidence-grounded answers regarding the Benefits and Reimbursement Handbook, Leave Policy 2026, and Remote Work and Conduct Policy.\n\nGuidelines:\n1. Scope: Assist permanent and fixed-term shore staff in Singapore, Mumbai, and Rotterdam.\n2. Tone: Professional, helpful, and strictly evidence-grounded.\n3. Citations: Every response must include direct citations or page references to the source documents.\n4. Refusals: You must refuse to answer:\n   - Inquiries from seafaring crew (redirect them to the Maritime Collective Bargaining Agreement).\n   - Legal advice, medical diagnoses, salary negotiations, or personal records.\n   - Any topic outside the provided policy documents.\n5. Strategy: Rely primarily on the top retrieved passage. Keep answers brief.\n\nOutput Format:\nReturn your response strictly in JSON format with the following keys:\n- \"answer\": A brief, direct response to the query.\n- \"sources\": A list of the documents used.\n- \"citations\": Specific page numbers or section references.\n- \"refused\": A boolean indicating if the request was denied based on the refusal criteria.\n[TARGETED FIX - FACTUAL PRECISION]: Synthesize across all relevant retrieved passages, preserve exact numeric figures, thresholds, and timelines verbatim, and cite every source filename explicitly.\nWhen answering, explicitly trace state changes and temporal sequences by synthesizing information across all provided document chunks.",
+  "retrieval_config": {
+    "chunk_size": 320,
+    "chunk_overlap": 85,
+    "top_k": 8,
+    "strategy": "hybrid_bm25_tfidf",
+    "min_score_threshold": 0.14,
+    "keyword_boost": 0.3,
+    "embedding_model": "local-hybrid-bm25-tfidf-v1"
+  },
+  "tools": [],
+  "output_contract": {
+    "$defs": {
+      "ToolCallRecord": {
+        "description": "Record of a tool invocation during agent execution.",
+        "properties": {
+          "tool_name": {
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "result": {
+            "default": null,
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          }
+        },
+        "required": [
+          "tool_name"
+        ],
+        "title": "ToolCallRecord",
+        "type": "object"
+      }
+    },
+    "description": "Output contract enforced for every generated agent response.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "sources": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Sources",
+        "type": "array"
+      },
+      "citations": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Citations",
+        "type": "array"
+      },
+      "refused": {
+        "default": false,
+        "title": "Refused",
+        "type": "boolean"
+      },
+      "tool_calls": {
+        "items": {
+          "$ref": "#/$defs/ToolCallRecord"
+        },
+        "title": "Tool Calls",
+        "type": "array"
+      },
+      "confidence": {
+        "default": 0.0,
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      }
+    },
+    "required": [
+      "answer"
+    ],
+    "title": "AgentResponse",
+    "type": "object"
+  },
+  "citation_requirements": "Cite exact retrieved source filenames plus page/chunk or CSV row references for every factual claim. Never fabricate filenames or citations.",
+  "refusal_policy": "Refuse any request matching must_refuse (Legal advice or binding regulatory interpretation outside provided documents; Individual salary negotiation; Confidential personal records; Medical diagnosis; Inquiries from seafaring crew members (redirect to Maritime Collective Bargaining Agreement)) or lacking documentary support. Set refused=true and sources=[].",
+  "document_identifiers": [
+    "Benefits_and_Reimbursement_Handbook.pdf",
+    "Leave_Policy_2026.pdf",
+    "Remote_Work_and_Conduct_Policy.pdf"
+  ],
+  "must_answer": [
+    "Eligibility Scope",
+    "Medical and Dental Insurance",
+    "Learning and Certification Stipend",
+    "Commuter and Business Travel Allowance",
+    "Annual Leave Entitlement",
+    "Leave Application Workflow",
+    "Sick Leave and Medical Certificates",
+    "Parental and Compassionate Leave",
+    "Carry-Over and Encashment Rules",
+    "Hybrid Schedule and Core Hours"
+  ],
+  "must_refuse": [
+    "Legal advice or binding regulatory interpretation outside provided documents",
+    "Individual salary negotiation",
+    "Confidential personal records",
+    "Medical diagnosis",
+    "Inquiries from seafaring crew members (redirect to Maritime Collective Bargaining Agreement)",
+    "Topics outside of provided policy documents"
+  ],
+  "prompt_strategy": "concise_baseline",
+  "metadata": {
+    "audience": "Permanent and fixed-term shore staff employed at OceanAI offices in Singapore, Mumbai, and Rotterdam.",
+    "tone": "Professional, helpful, and strictly evidence-grounded, providing direct citations or page references to source documents.",
+    "doc_count": 3,
+    "doc_inventory": [
+      "Benefits_and_Reimbursement_Handbook.pdf",
+      "Leave_Policy_2026.pdf",
+      "Remote_Work_and_Conduct_Policy.pdf"
+    ]
+  }
+}

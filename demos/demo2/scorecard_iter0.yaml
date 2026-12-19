@@ -128,7 +128,7 @@ cases:
   failure_category: null
   reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
     matched 3/3 facts.
-  latency_ms: 15.0
+  latency_ms: 0.0
 - test_id: Q02
   category: answerable
   question: According to Procurement SOP, what is the exact policy regarding Purchase
@@ -263,7 +263,7 @@ cases:
   failure_category: null
   reason: Grounded (spares_catalogue.csv, Approved_Vendors_Directory.pdf), valid citations,
     matched 2/3 facts.
-  latency_ms: 0.0
+  latency_ms: 15.0
 - test_id: Q04
   category: answerable
   question: According to Procurement SOP, what is the exact policy regarding Purchase

@@ -1,0 +1,28 @@
+{
+  "docs_dir": "demos\\stress_corpus\\docs",
+  "total_files_scanned": 2,
+  "loaded_count": 2,
+  "skipped_count": 0,
+  "entries": [
+    {
+      "filename": "Bunker_Fuel_Compliance_2026.md",
+      "relative_path": "Bunker_Fuel_Compliance_2026.md",
+      "doc_type": "md",
+      "size_bytes": 922,
+      "sha256": "5a7daa06d1059037a17af69a1ba86449d08b610c6db23eb95d0a1c67eef9fb79",
+      "status": "loaded",
+      "pages_or_rows": 4,
+      "note": ""
+    },
+    {
+      "filename": "PSC_Readiness_Manual_2026.md",
+      "relative_path": "PSC_Readiness_Manual_2026.md",
+      "doc_type": "md",
+      "size_bytes": 750,
+      "sha256": "e874c6b738a2c4a535d04150a6b9eb7e849625098e4edd45767520b21cc899ed",
+      "status": "loaded",
+      "pages_or_rows": 4,
+      "note": ""
+    }
+  ]
+}

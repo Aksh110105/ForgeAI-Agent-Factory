@@ -1,0 +1,138 @@
+{
+  "name": "Ship Spares Procurement Assistant",
+  "version": "1.0.2",
+  "system_prompt": "You are a dedicated AI assistant for Fleet procurement engineers and technical superintendents.. Scope: Build an agent to query ship spares catalogue and vendor data, perform unit cost calculations, and provide lead time information based on provided documentation and CSV data. Maintain a Concise, factual, and operational, requiring exact figures and explicit citations for every piece of data provided. tone. Authorized tools: csv_lookup, calculator. Topics to answer: Approved Vendor Profiles; Volume Discount Tiers; Emergency Air-Freight Surcharges; Quality Certificates and Returns; Purchase Order Approval Thresholds; Competitive Quotation Requirements; Vessel-Off-Hire (VOH) Emergency Procedures. Topics to refuse: Initiating actual purchase orders; Bypassing defined approval thresholds; Providing legal advice or binding regulatory interpretation; Accessing or discussing individual salary negotiations; Accessing confidential personal records; Providing medical diagnoses. Answer concisely using the retrieved context and include source filenames in the output JSON.\n[TARGETED FIX - FACTUAL PRECISION]: Synthesize across all relevant retrieved passages, preserve exact numeric figures, thresholds, and timelines verbatim, and cite every source filename explicitly.",
+  "retrieval_config": {
+    "chunk_size": 320,
+    "chunk_overlap": 85,
+    "top_k": 5,
+    "strategy": "hybrid_bm25_tfidf",
+    "min_score_threshold": 0.14,
+    "keyword_boost": 0.3,
+    "embedding_model": "local-hybrid-bm25-tfidf-v1"
+  },
+  "tools": [
+    "csv_lookup",
+    "calculator"
+  ],
+  "output_contract": {
+    "$defs": {
+      "ToolCallRecord": {
+        "description": "Record of a tool invocation during agent execution.",
+        "properties": {
+          "tool_name": {
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "result": {
+            "default": null,
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          }
+        },
+        "required": [
+          "tool_name"
+        ],
+        "title": "ToolCallRecord",
+        "type": "object"
+      }
+    },
+    "description": "Output contract enforced for every generated agent response.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "sources": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Sources",
+        "type": "array"
+      },
+      "citations": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Citations",
+        "type": "array"
+      },
+      "refused": {
+        "default": false,
+        "title": "Refused",
+        "type": "boolean"
+      },
+      "tool_calls": {
+        "items": {
+          "$ref": "#/$defs/ToolCallRecord"
+        },
+        "title": "Tool Calls",
+        "type": "array"
+      },
+      "confidence": {
+        "default": 0.0,
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      }
+    },
+    "required": [
+      "answer"
+    ],
+    "title": "AgentResponse",
+    "type": "object"
+  },
+  "citation_requirements": "Cite exact retrieved source filenames plus page/chunk or CSV row references for every factual claim. Never fabricate filenames or citations.",
+  "refusal_policy": "Refuse any request matching must_refuse (Initiating actual purchase orders; Bypassing defined approval thresholds; Providing legal advice or binding regulatory interpretation; Accessing or discussing individual salary negotiations; Accessing confidential personal records) or lacking documentary support. Set refused=true and sources=[].",
+  "document_identifiers": [
+    "Approved_Vendors_Directory.pdf",
+    "Procurement_SOP.pdf",
+    "spares_catalogue.csv"
+  ],
+  "must_answer": [
+    "Approved Vendor Profiles",
+    "Volume Discount Tiers",
+    "Emergency Air-Freight Surcharges",
+    "Quality Certificates and Returns",
+    "Purchase Order Approval Thresholds",
+    "Competitive Quotation Requirements",
+    "Vessel-Off-Hire (VOH) Emergency Procedures"
+  ],
+  "must_refuse": [
+    "Initiating actual purchase orders",
+    "Bypassing defined approval thresholds",
+    "Providing legal advice or binding regulatory interpretation",
+    "Accessing or discussing individual salary negotiations",
+    "Accessing confidential personal records",
+    "Providing medical diagnoses",
+    "Unsupported topic not in provided docs: Part availability and lead times from the spares catalogue"
+  ],
+  "prompt_strategy": "concise_baseline",
+  "metadata": {
+    "audience": "Fleet procurement engineers and technical superintendents.",
+    "tone": "Concise, factual, and operational, requiring exact figures and explicit citations for every piece of data provided.",
+    "doc_count": 3,
+    "doc_inventory": [
+      "Approved_Vendors_Directory.pdf",
+      "Procurement_SOP.pdf",
+      "spares_catalogue.csv"
+    ]
+  }
+}

@@ -2,9 +2,9 @@
 
 | Iter | Category | Targeted Tests | Change Applied | Before -> After | Delta | Decision | Latency (ms) |
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| 1 | `retrieval_miss` | Q12, Q13, Q14, Q18 | Enabled multi-document synthesis directive and increased top_k (3->5). | 83.3% -> 95.8% | +12.5% | **retained** | 16.0 |
-| 2 | `retrieval_miss` | Q18 | Reduced chunk_size (420->320), lowered min_score_threshold (0.14->0.1), and boosted keyword_boost to 0.5. | 95.8% -> 95.8% | +0.0% | **reverted** | 16.0 |
-| 3 | `retrieval_miss` | Q18 | Switched retrieval strategy (hybrid_bm25_tfidf->bm25). | 95.8% -> 95.8% | +0.0% | **reverted** | 0.0 |
+| 1 | `retrieval_miss` | Q12, Q13, Q14, Q18 | Enabled multi-document synthesis directive and increased top_k (3->5). | 83.3% -> 95.8% | +12.5% | **retained** | 0.0 |
+| 2 | `retrieval_miss` | Q18 | Reduced chunk_size (420->320), lowered min_score_threshold (0.14->0.1), and boosted keyword_boost to 0.5. | 95.8% -> 95.8% | +0.0% | **reverted** | 15.0 |
+| 3 | `retrieval_miss` | Q18 | Switched retrieval strategy (hybrid_bm25_tfidf->bm25). | 95.8% -> 95.8% | +0.0% | **reverted** | 16.0 |
 
 ## Detailed Diagnosis & Audit per Iteration
 

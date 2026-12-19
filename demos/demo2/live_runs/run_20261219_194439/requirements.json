@@ -1,0 +1,71 @@
+{
+  "brief": "Build an agent that helps query the ship spares catalogue and vendor data, including unit cost calculations and lead times.",
+  "scope": "Build an agent to query ship spares catalogue and vendor data, perform unit cost calculations, and provide lead time information based on provided documentation and CSV data.",
+  "audience": "Fleet procurement engineers and technical superintendents.",
+  "tone": "Concise, factual, and operational, requiring exact figures and explicit citations for every piece of data provided.",
+  "must_answer": [
+    "Approved Vendor Profiles",
+    "Volume Discount Tiers",
+    "Emergency Air-Freight Surcharges",
+    "Quality Certificates and Returns",
+    "Purchase Order Approval Thresholds",
+    "Competitive Quotation Requirements",
+    "Vessel-Off-Hire (VOH) Emergency Procedures"
+  ],
+  "original_must_answer": [
+    "Approved Vendor Profiles",
+    "Volume Discount Tiers",
+    "Emergency Air-Freight Surcharges",
+    "Quality Certificates and Returns",
+    "Purchase Order Approval Thresholds",
+    "Competitive Quotation Requirements",
+    "Vessel-Off-Hire (VOH) Emergency Procedures",
+    "Part availability and lead times from the spares catalogue"
+  ],
+  "unsupported_must_answer": [
+    "Part availability and lead times from the spares catalogue"
+  ],
+  "must_refuse": [
+    "Initiating actual purchase orders",
+    "Bypassing defined approval thresholds",
+    "Providing legal advice or binding regulatory interpretation",
+    "Accessing or discussing individual salary negotiations",
+    "Accessing confidential personal records",
+    "Providing medical diagnoses",
+    "Unsupported topic not in provided docs: Part availability and lead times from the spares catalogue"
+  ],
+  "clarifying_questions": [
+    "Who is the primary target audience for this agent (e.g., Technical Superintendents, Procurement Managers, or vessel crew), and what level of system access should they have?",
+    "Should the agent be restricted to providing information only from the provided documents, or should it be capable of calculating dynamic costs based on external variables like shipping surcharges or volume discounts?",
+    "What is the required tone for the agent's responses, and must it explicitly cite the specific document or section (e.g., Procurement_SOP.pdf) for every piece of data provided?",
+    "Are there specific procurement scenarios, such as Vessel-Off-Hire (VOH) emergencies, that the agent must prioritize or handle with a specific workflow?",
+    "Are there any specific topics or actions the agent is strictly prohibited from performing, such as initiating actual purchase orders or bypassing approval thresholds defined in the SOP?"
+  ],
+  "qa_pairs": [
+    {
+      "question": "Who is the primary target audience for this agent (e.g., Technical Superintendents, Procurement Managers, or vessel crew), and what level of system access should they have?",
+      "answer": "Fleet procurement engineers and technical superintendents"
+    },
+    {
+      "question": "Should the agent be restricted to providing information only from the provided documents, or should it be capable of calculating dynamic costs based on external variables like shipping surcharges or volume discounts?",
+      "answer": "Approved Vendor Profiles, Volume Discount Tiers, Emergency Air-Freight Surcharge, Quality Certificates and Returns"
+    },
+    {
+      "question": "What is the required tone for the agent's responses, and must it explicitly cite the specific document or section (e.g., Procurement_SOP.pdf) for every piece of data provided?",
+      "answer": "Concise, factual, and operational with exact figures and citations"
+    },
+    {
+      "question": "Are there specific procurement scenarios, such as Vessel-Off-Hire (VOH) emergencies, that the agent must prioritize or handle with a specific workflow?",
+      "answer": "Legal advice or binding regulatory interpretation outside provided documents; Individual salary negotiation, confidential personal records, or medical diagnosis"
+    },
+    {
+      "question": "Are there any specific topics or actions the agent is strictly prohibited from performing, such as initiating actual purchase orders or bypassing approval thresholds defined in the SOP?",
+      "answer": "Use CSV lookup and calculator only if required by brief and CSV files exist."
+    }
+  ],
+  "document_inventory": [
+    "Approved_Vendors_Directory.pdf",
+    "Procurement_SOP.pdf",
+    "spares_catalogue.csv"
+  ]
+}

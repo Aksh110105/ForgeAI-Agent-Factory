@@ -6,10 +6,10 @@
 - **Execution Mode:** `deterministic_local`
 - **Selected Tools:** `none (retrieval-only)`
 - **Prompt Strategy:** `concise_baseline` (v1.0.1)
-- **Initial Pass Rate (Iter 0):** **83.3%** (20/24)
-- **Final Retained Pass Rate (Iter 1):** **95.8%** (23/24) *(retained from Iter 1; later iteration(s) did not improve and were reverted)*
-- **Independent Metrics:** Groundedness **94.7%** | Factual Correctness **94.7%** | Citation Validity **100.0%** | Refusal Accuracy **100.0%** | Schema Compliance **100.0%**
-- **Run ID / UTC Timestamp:** `run_20261219_191151` (2026-12-19T19:11:51Z)
+- **Initial Pass Rate (Iter 0):** **83.3% (20/24)**
+- **Final Retained Pass Rate (Iter 1):** **95.8% (23/24)** *(retained from Iter 1; later iteration(s) did not improve and were reverted)*
+- **Independent Metrics:** Groundedness **94.7% (18/19)** | Factual Correctness **94.7% (18/19)** | Citation Validity **100.0% (24/24)** | Refusal Accuracy **100.0% (5/5)** | Schema Compliance **100.0% (24/24)**
+- **Run ID / UTC Timestamp:** `run_20261219_194508` (2026-12-19T19:45:08Z)
 
 ## 2. Groundability Guard Audit (Stage 2)
 - **Overall Groundable:** `True` (`recommended_action=proceed`)
@@ -32,10 +32,10 @@
 
 | Iter | Pass Rate | Groundedness | Correctness | Citation Validity | Refusal Acc | Failures Breakdown |
 | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| 0 | 83.3% (20/24) | 79.0% | 84.2% | 100.0% | 100.0% | retrieval_miss:4 |
-| 1 | 95.8% (23/24) | 94.7% | 94.7% | 100.0% | 100.0% | retrieval_miss:1 |
-| 2 | 95.8% (23/24) | 94.7% | 94.7% | 100.0% | 100.0% | retrieval_miss:1 |
-| 3 | 95.8% (23/24) | 94.7% | 94.7% | 100.0% | 100.0% | retrieval_miss:1 |
+| 0 | 83.3% (20/24) | 79.0% (15/19) | 84.2% (16/19) | 100.0% (24/24) | 100.0% (5/5) | retrieval_miss:4 |
+| 1 | 95.8% (23/24) | 94.7% (18/19) | 94.7% (18/19) | 100.0% (24/24) | 100.0% (5/5) | retrieval_miss:1 |
+| 2 | 95.8% (23/24) | 94.7% (18/19) | 94.7% (18/19) | 100.0% (24/24) | 100.0% (5/5) | retrieval_miss:1 |
+| 3 | 95.8% (23/24) | 94.7% (18/19) | 94.7% (18/19) | 100.0% (24/24) | 100.0% (5/5) | retrieval_miss:1 |
 
 ### Targeted Fixes Logged
 - **Iter 1 (`retrieval_miss`, `retained`):** Enabled multi-document synthesis directive and increased top_k (3->5). (*83.3% -> 95.8%*, targeted: Q12, Q13, Q14, Q18)
@@ -45,7 +45,7 @@
 ## 5. Resource & Budget Accounting
 - **LLM Tokens Used:** `0` *(deterministic local mode — no external LLM calls)*
 - **Deterministic Local Operations:** 88
-- **Elapsed Wall Time:** 0.12s
+- **Elapsed Wall Time:** 0.11s
 - **Early Stopping Triggered:** Early stop after iteration 3: 2 consecutive iterations below min_improvement_delta (1.0%).
 
 ## 6. Factory vs. Hand-Written Human Baseline
@@ -79,10 +79,10 @@
 - **Execution Mode:** `deterministic_local`
 - **Selected Tools:** `csv_lookup, calculator`
 - **Prompt Strategy:** `concise_baseline` (v1.0.1)
-- **Initial Pass Rate (Iter 0):** **91.7%** (22/24)
-- **Final Retained Pass Rate (Iter 1):** **95.8%** (23/24) *(retained from Iter 1; later iteration(s) did not improve and were reverted)*
-- **Independent Metrics:** Groundedness **100.0%** | Factual Correctness **94.7%** | Citation Validity **100.0%** | Refusal Accuracy **100.0%** | Schema Compliance **100.0%**
-- **Run ID / UTC Timestamp:** `run_20261219_191151` (2026-12-19T19:11:51Z)
+- **Initial Pass Rate (Iter 0):** **91.7% (22/24)**
+- **Final Retained Pass Rate (Iter 1):** **95.8% (23/24)** *(retained from Iter 1; later iteration(s) did not improve and were reverted)*
+- **Independent Metrics:** Groundedness **100.0% (19/19)** | Factual Correctness **94.7% (18/19)** | Citation Validity **100.0% (24/24)** | Refusal Accuracy **100.0% (5/5)** | Schema Compliance **100.0% (24/24)**
+- **Run ID / UTC Timestamp:** `run_20261219_194509` (2026-12-19T19:45:09Z)
 
 ## 2. Groundability Guard Audit (Stage 2)
 - **Overall Groundable:** `True` (`recommended_action=revise_requirements`)
@@ -107,10 +107,10 @@
 
 | Iter | Pass Rate | Groundedness | Correctness | Citation Validity | Refusal Acc | Failures Breakdown |
 | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| 0 | 91.7% (22/24) | 89.5% | 89.5% | 100.0% | 100.0% | retrieval_miss:2 |
-| 1 | 95.8% (23/24) | 100.0% | 94.7% | 100.0% | 100.0% | prompt_defect:1 |
-| 2 | 95.8% (23/24) | 100.0% | 94.7% | 100.0% | 100.0% | prompt_defect:1 |
-| 3 | 87.5% (21/24) | 94.7% | 89.5% | 100.0% | 100.0% | prompt_defect:2, retrieval_miss:1 |
+| 0 | 91.7% (22/24) | 89.5% (17/19) | 89.5% (17/19) | 100.0% (24/24) | 100.0% (5/5) | retrieval_miss:2 |
+| 1 | 95.8% (23/24) | 100.0% (19/19) | 94.7% (18/19) | 100.0% (24/24) | 100.0% (5/5) | prompt_defect:1 |
+| 2 | 95.8% (23/24) | 100.0% (19/19) | 94.7% (18/19) | 100.0% (24/24) | 100.0% (5/5) | prompt_defect:1 |
+| 3 | 87.5% (21/24) | 94.7% (18/19) | 89.5% (17/19) | 100.0% (24/24) | 100.0% (5/5) | prompt_defect:2, retrieval_miss:1 |
 
 ### Targeted Fixes Logged
 - **Iter 1 (`retrieval_miss`, `retained`):** Enabled multi-document synthesis directive and increased top_k (4->6). (*91.7% -> 95.8%*, targeted: Q13, Q15)
@@ -120,7 +120,7 @@
 ## 5. Resource & Budget Accounting
 - **LLM Tokens Used:** `0` *(deterministic local mode — no external LLM calls)*
 - **Deterministic Local Operations:** 90
-- **Elapsed Wall Time:** 0.14s
+- **Elapsed Wall Time:** 0.16s
 - **Early Stopping Triggered:** Early stop after iteration 3: 2 consecutive iterations below min_improvement_delta (1.0%).
 
 ## 7. Honest Remaining Failure Analysis

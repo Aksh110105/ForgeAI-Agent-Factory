@@ -4,7 +4,7 @@
 | :---: | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | 1 | `retrieval_miss` | Q13, Q15 | Enabled multi-document synthesis directive and increased top_k (4->6). | 91.7% -> 95.8% | +4.2% | **retained** | 32.0 |
 | 2 | `prompt_defect` | Q15 | Added factual-precision & explicit-citation directive and bumped top_k (6->7). | 95.8% -> 95.8% | +0.0% | **reverted** | 15.0 |
-| 3 | `prompt_defect` | Q15 | Reduced chunk_size (420->320) with overlap 85. | 95.8% -> 87.5% | -8.3% | **reverted** | 16.0 |
+| 3 | `prompt_defect` | Q15 | Reduced chunk_size (420->320) with overlap 85. | 95.8% -> 87.5% | -8.3% | **reverted** | 31.0 |
 
 ## Detailed Diagnosis & Audit per Iteration
 
