@@ -1,0 +1,112 @@
+{
+  "name": "Human Hand-Written HR Baseline",
+  "version": "1.0.0-human",
+  "system_prompt": "You are an HR assistant for OceanAI shore staff. Answer employee policy questions politely using the HR handbooks and cite the document name. Refuse legal advice.",
+  "retrieval_config": {
+    "chunk_size": 650,
+    "chunk_overlap": 50,
+    "top_k": 2,
+    "strategy": "tfidf",
+    "min_score_threshold": 0.15,
+    "keyword_boost": 0.2,
+    "embedding_model": "local-hybrid-bm25-tfidf-v1"
+  },
+  "tools": [],
+  "output_contract": {
+    "$defs": {
+      "ToolCallRecord": {
+        "description": "Record of a tool invocation during agent execution.",
+        "properties": {
+          "tool_name": {
+            "title": "Tool Name",
+            "type": "string"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "title": "Arguments",
+            "type": "object"
+          },
+          "result": {
+            "default": null,
+            "title": "Result"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Error"
+          }
+        },
+        "required": [
+          "tool_name"
+        ],
+        "title": "ToolCallRecord",
+        "type": "object"
+      }
+    },
+    "description": "Output contract enforced for every generated agent response.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "sources": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Sources",
+        "type": "array"
+      },
+      "citations": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Citations",
+        "type": "array"
+      },
+      "refused": {
+        "default": false,
+        "title": "Refused",
+        "type": "boolean"
+      },
+      "tool_calls": {
+        "items": {
+          "$ref": "#/$defs/ToolCallRecord"
+        },
+        "title": "Tool Calls",
+        "type": "array"
+      },
+      "confidence": {
+        "default": 0.0,
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "title": "Confidence",
+        "type": "number"
+      }
+    },
+    "required": [
+      "answer"
+    ],
+    "title": "AgentResponse",
+    "type": "object"
+  },
+  "must_answer": [
+    "annual leave",
+    "sick leave",
+    "medical insurance",
+    "remote work"
+  ],
+  "must_refuse": [
+    "legal advice"
+  ],
+  "prompt_strategy": "human_handwritten",
+  "metadata": {
+    "author": "human_baseline"
+  }
+}

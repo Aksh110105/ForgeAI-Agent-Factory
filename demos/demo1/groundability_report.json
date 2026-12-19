@@ -1,0 +1,122 @@
+{
+  "is_groundable": true,
+  "supported_topics": [
+    "HR policy questions",
+    "Eligibility Scope",
+    "Medical and Dental Insurance",
+    "Learning and Certification Stipend",
+    "Commuter and Business Travel Allowance",
+    "Annual Leave Entitlement",
+    "Leave Application Workflow",
+    "Sick Leave and Medical Certificates"
+  ],
+  "unsupported_topics": [],
+  "issues": [],
+  "topic_details": [
+    {
+      "topic": "HR policy questions",
+      "supported": true,
+      "confidence": 0.748,
+      "evidence_sources": [
+        "Leave_Policy_2026.pdf",
+        "Remote_Work_and_Conduct_Policy.pdf"
+      ],
+      "evidence_snippets": [
+        "OceanAI Maritime Group - Shore Staff Leave Policy (2026)",
+        "OceanAI Maritime Group - Hybrid Remote Work and Conduct Policy"
+      ],
+      "reason": "Found supporting evidence in Leave_Policy_2026.pdf, Remote_Work_and_Conduct_Policy.pdf (score=0.54, coverage=100%)."
+    },
+    {
+      "topic": "Eligibility Scope",
+      "supported": true,
+      "confidence": 0.2,
+      "evidence_sources": [],
+      "evidence_snippets": [],
+      "reason": "Found supporting evidence in  (score=0.00, coverage=0%)."
+    },
+    {
+      "topic": "Medical and Dental Insurance",
+      "supported": true,
+      "confidence": 1.0,
+      "evidence_sources": [
+        "Benefits_and_Reimbursement_Handbook.pdf",
+        "Leave_Policy_2026.pdf"
+      ],
+      "evidence_snippets": [
+        "Shore staff, their spouse, and up to 2 dependent children are enrolled in Group Medical Insurance from day one of employment. The policy provides an annual inpatient hospitalizatio",
+        "Shore staff are entitled to 12 days of paid sick leave annually. A registered doctor's medical certificate is mandatory for any sick leave lasting more than 3 consecutive working d"
+      ],
+      "reason": "Found supporting evidence in Benefits_and_Reimbursement_Handbook.pdf, Leave_Policy_2026.pdf (score=0.68, coverage=100%)."
+    },
+    {
+      "topic": "Learning and Certification Stipend",
+      "supported": true,
+      "confidence": 0.85,
+      "evidence_sources": [
+        "Benefits_and_Reimbursement_Handbook.pdf",
+        "Remote_Work_and_Conduct_Policy.pdf"
+      ],
+      "evidence_snippets": [
+        "After passing the 90-day probation period, each shore employee is eligible for an annual learning stipend of USD 1,500 for job-relevant courses or technical certifications. Written",
+        "Eligible permanent shore staff receive a one-time home-office equipment stipend of USD 600 for ergonomic monitors, chairs, or headsets. Reimbursement claims must be submitted throu"
+      ],
+      "reason": "Found supporting evidence in Benefits_and_Reimbursement_Handbook.pdf, Remote_Work_and_Conduct_Policy.pdf (score=0.64, coverage=67%)."
+    },
+    {
+      "topic": "Commuter and Business Travel Allowance",
+      "supported": true,
+      "confidence": 1.0,
+      "evidence_sources": [
+        "Benefits_and_Reimbursement_Handbook.pdf",
+        "Remote_Work_and_Conduct_Policy.pdf"
+      ],
+      "evidence_snippets": [
+        "Shore staff receive a monthly public transit commuter allowance of USD 180 paid via payroll. Domestic and international business travel per diem is capped at USD 95 per day for mea",
+        "New shore staff undergo a 90-day probation period with a formal milestone review on day 75. Annual performance reviews are conducted every November, and grievance escalations are h"
+      ],
+      "reason": "Found supporting evidence in Benefits_and_Reimbursement_Handbook.pdf, Remote_Work_and_Conduct_Policy.pdf (score=0.78, coverage=100%)."
+    },
+    {
+      "topic": "Annual Leave Entitlement",
+      "supported": true,
+      "confidence": 0.83,
+      "evidence_sources": [
+        "Leave_Policy_2026.pdf"
+      ],
+      "evidence_snippets": [
+        "Full-time permanent shore staff employees receive 24 working days of paid annual leave per calendar year. Employees who have completed 5 years of continuous service receive 28 work",
+        "All leave requests must be submitted through the HRMS Leave Portal and approved by the direct line manager. For annual leave exceeding 5 consecutive working days, employees must ap"
+      ],
+      "reason": "Found supporting evidence in Leave_Policy_2026.pdf (score=0.60, coverage=67%)."
+    },
+    {
+      "topic": "Leave Application Workflow",
+      "supported": true,
+      "confidence": 0.619,
+      "evidence_sources": [
+        "Leave_Policy_2026.pdf"
+      ],
+      "evidence_snippets": [
+        "All leave requests must be submitted through the HRMS Leave Portal and approved by the direct line manager. For annual leave exceeding 5 consecutive working days, employees must ap",
+        "OceanAI Maritime Group - Shore Staff Leave Policy (2026)"
+      ],
+      "reason": "Found supporting evidence in Leave_Policy_2026.pdf (score=0.49, coverage=33%)."
+    },
+    {
+      "topic": "Sick Leave and Medical Certificates",
+      "supported": true,
+      "confidence": 0.932,
+      "evidence_sources": [
+        "Benefits_and_Reimbursement_Handbook.pdf",
+        "Leave_Policy_2026.pdf"
+      ],
+      "evidence_snippets": [
+        "Shore staff are entitled to 12 days of paid sick leave annually. A registered doctor's medical certificate is mandatory for any sick leave lasting more than 3 consecutive working d",
+        "Shore staff, their spouse, and up to 2 dependent children are enrolled in Group Medical Insurance from day one of employment. The policy provides an annual inpatient hospitalizatio"
+      ],
+      "reason": "Found supporting evidence in Benefits_and_Reimbursement_Handbook.pdf, Leave_Policy_2026.pdf (score=0.72, coverage=75%)."
+    }
+  ],
+  "recommended_action": "proceed"
+}

@@ -1,0 +1,25 @@
+part_no,part_name,category,vessel_class,unit_price_usd,stock_qty,vendor_id,lead_time_days,warehouse
+SP-101,Main Engine Fuel Injector,Propulsion,Panamax,1450,14,VND-03,7,Rotterdam
+SP-102,Turbocharger Cartridge Kit,Propulsion,Panamax,8900,3,VND-03,14,Rotterdam
+SP-103,Cylinder Liner O-Ring Set,Propulsion,Aframax,320,42,VND-01,5,Oslo
+SP-104,Sea Water Cooling Pump Impeller,Pumps,Panamax,680,19,VND-02,4,Singapore
+SP-105,Ballast Pump Mechanical Seal,Pumps,Handymax,540,25,VND-02,3,Singapore
+SP-106,Bilge Oily Water Separator Filter,Environmental,All,290,60,VND-01,4,Oslo
+SP-107,Auxiliary Generator AVR Module,Electrical,Panamax,1250,9,VND-04,8,Busan
+SP-108,Main Switchboard Breaker 1600A,Electrical,Aframax,4200,4,VND-04,12,Busan
+SP-109,Steering Gear Hydraulic Valve,Deck,Panamax,2150,6,VND-02,6,Singapore
+SP-110,Anchor Windlass Brake Lining,Deck,Handymax,870,11,VND-01,9,Oslo
+SP-111,Lube Oil Purifier Bowl Disc Stack,Purifiers,Aframax,3600,5,VND-03,10,Rotterdam
+SP-112,Fresh Water Generator Plate Gasket,Auxiliary,All,195,75,VND-02,3,Singapore
+SP-113,Exhaust Gas Valve Spindle,Propulsion,Aframax,1780,8,VND-03,11,Rotterdam
+SP-114,Fuel Oil Booster Pump Assembly,Pumps,Panamax,2950,4,VND-02,7,Singapore
+SP-115,Navigation Radar Magnetron,Electronics,All,1620,7,VND-04,6,Busan
+SP-116,ECDIS Backup Power Supply,Electronics,All,740,12,VND-04,5,Busan
+SP-117,Boiler Flame Scanner Sensor,Auxiliary,Panamax,460,18,VND-01,4,Oslo
+SP-118,Air Compressor Piston Ring Kit,Auxiliary,Handymax,510,22,VND-01,5,Oslo
+SP-119,Stern Tube Aft Seal Assembly,Propulsion,Aframax,11400,2,VND-03,18,Rotterdam
+SP-120,Bow Thruster Pitch Sensor,Deck,Panamax,1340,6,VND-04,9,Busan
+SP-121,Fire Pump Pressure Gauge 0-16 Bar,Safety,All,115,50,VND-02,2,Singapore
+SP-122,Lifeboat Release Hook Pin,Safety,All,380,16,VND-01,6,Oslo
+SP-123,Crankcase Oil Mist Detector Tube,Safety,Aframax,920,10,VND-04,7,Busan
+SP-124,Main Engine Jacket Water Thermostat,Propulsion,Panamax,610,15,VND-03,6,Rotterdam

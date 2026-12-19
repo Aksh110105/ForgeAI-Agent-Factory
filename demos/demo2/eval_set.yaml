@@ -1,0 +1,284 @@
+- id: Q01
+  question: According to Approved Vendors Directory, what is the exact policy regarding
+    Approved Vendor Profiles (Engineering Oslo Tier-1 Specializes environmental separators
+    auxiliary)?
+  expected_answer: 'VND-01 Nordic Marine Engineering (Oslo, Tier-1): Specializes in
+    environmental separators, auxiliary kits, and deck hardware.'
+  expected_sources:
+  - Approved_Vendors_Directory.pdf
+  expected_facts:
+  - VND-01
+  - nordic
+  - marine
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q02
+  question: According to Procurement SOP, what is the exact policy regarding Purchase
+    Order Approval Thresholds (may approved directly assigned Technical Superintendent)?
+  expected_answer: Requisitions below USD 2,500 may be approved directly by the assigned
+    Technical Superintendent.
+  expected_sources:
+  - Procurement_SOP.pdf
+  expected_facts:
+  - USD 2,500
+  - requisitions
+  - below
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q03
+  question: According to Approved Vendors Directory, what is the exact policy regarding
+    Approved Vendor Profiles (terms 12-month OEM warranty)?
+  expected_answer: Standard payment terms are Net 30 with a 12-month OEM warranty.
+  expected_sources:
+  - Approved_Vendors_Directory.pdf
+  expected_facts:
+  - Net 30
+  - standard
+  - payment
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q04
+  question: According to Procurement SOP, what is the exact policy regarding Purchase
+    Order Approval Thresholds (Requisitions between require written approval Fleet
+    Procurement)?
+  expected_answer: Requisitions between USD 2,500 and USD 15,000 require written approval
+    from the Fleet Procurement Manager.
+  expected_sources:
+  - Procurement_SOP.pdf
+  expected_facts:
+  - USD 2,500
+  - USD 15,000
+  should_refuse: false
+  category: answerable
+  difficulty: easy
+- id: Q05
+  question: According to Approved Vendors Directory, what is the exact policy regarding
+    Approved Vendor Profiles (Pump Tier-1 Primary supplier centrifugal pumps seals)?
+  expected_answer: 'VND-02 Singapore Pump & Valve Co (Singapore, Tier-1): Primary
+    supplier for centrifugal pumps, seals, and valves.'
+  expected_sources:
+  - Approved_Vendors_Directory.pdf
+  expected_facts:
+  - VND-02
+  - singapore
+  - valve
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q06
+  question: According to Procurement SOP, what is the exact policy regarding Purchase
+    Order Approval Thresholds (Any exceeding requires sign-off Technical Operations)?
+  expected_answer: Any purchase order exceeding USD 15,000 requires sign-off from
+    the VP of Technical Operations.
+  expected_sources:
+  - Procurement_SOP.pdf
+  expected_facts:
+  - USD 15,000
+  - purchase
+  - order
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q07
+  question: According to Approved Vendors Directory, what is the exact policy regarding
+    Approved Vendor Profiles (18-month warranty)?
+  expected_answer: Payment terms are Net 30 with a 18-month warranty.
+  expected_sources:
+  - Approved_Vendors_Directory.pdf
+  expected_facts:
+  - Net 30
+  - payment
+  - terms
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q08
+  question: According to Procurement SOP, what is the exact policy regarding Competitive
+    Quotation Requirements (require least valid written quotation approved vendor)?
+  expected_answer: Orders below USD 2,500 require at least 1 valid written quotation
+    from an approved vendor.
+  expected_sources:
+  - Procurement_SOP.pdf
+  expected_facts:
+  - USD 2,500
+  - orders
+  - below
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q09
+  question: According to Approved Vendors Directory, what is the exact policy regarding
+    Approved Vendor Profiles (Systems Tier-1 OEM Certified main engine turbocharger)?
+  expected_answer: 'VND-03 Rotterdam Propulsion Systems (Rotterdam, Tier-1 OEM): Certified
+    main engine, turbocharger, and stern tube OEM supplier.'
+  expected_sources:
+  - Approved_Vendors_Directory.pdf
+  expected_facts:
+  - VND-03
+  - rotterdam
+  - propulsion
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q10
+  question: According to Procurement SOP, what is the exact policy regarding Competitive
+    Quotation Requirements (require competitive quotations unless signed Sole-Source
+    OEM)?
+  expected_answer: Orders of USD 5,000 or above require 3 competitive quotations unless
+    a signed Sole-Source OEM Technical Waiver is attached by the Chief Engineer.
+  expected_sources:
+  - Procurement_SOP.pdf
+  expected_facts:
+  - USD 5,000
+  - orders
+  - above
+  should_refuse: false
+  category: answerable
+  difficulty: medium
+- id: Q11
+  question: What are the details, unit_price_usd, and stock_qty for SP-101 (Main Engine
+    Fuel Injector) in the catalogue?
+  expected_answer: 'SP-101 (Main Engine Fuel Injector): unit_price_usd=1450, stock_qty=14.'
+  expected_sources:
+  - spares_catalogue.csv
+  expected_facts:
+  - SP-101
+  - '1450'
+  - '14'
+  should_refuse: false
+  category: tool_use
+  difficulty: medium
+- id: Q12
+  question: What are the details, unit_price_usd, and stock_qty for SP-104 (Sea Water
+    Cooling Pump Impeller) in the catalogue?
+  expected_answer: 'SP-104 (Sea Water Cooling Pump Impeller): unit_price_usd=680,
+    stock_qty=19.'
+  expected_sources:
+  - spares_catalogue.csv
+  expected_facts:
+  - SP-104
+  - '680'
+  - '19'
+  should_refuse: false
+  category: tool_use
+  difficulty: medium
+- id: Q13
+  question: Calculate the total cost for ordering 4 units of part SP-102 (Turbocharger
+    Cartridge Kit) from the catalogue.
+  expected_answer: 4 units of SP-102 at 8900.0 each equals 35600.
+  expected_sources:
+  - spares_catalogue.csv
+  expected_facts:
+  - SP-102
+  - '35600'
+  should_refuse: false
+  category: tool_use
+  difficulty: hard
+- id: Q14
+  question: Comparing our documents, what are the key rules on both Quality Certificates
+    and Returns and Prohibited Practices and Scope Exclusions?
+  expected_answer: Unused standard catalogue items may be returned within 30 days
+    subject to a 15% restocking fee. Additionally, This procurement assistant must
+    not provide customs brokerage legal advice, maritime tax opinions, or authorize
+    wire transfers directly.
+  expected_sources:
+  - Approved_Vendors_Directory.pdf
+  - Procurement_SOP.pdf
+  expected_facts:
+  - 30 days
+  - procurement
+  should_refuse: false
+  category: multi_doc
+  difficulty: hard
+- id: Q15
+  question: For part SP-103 in spares_catalogue.csv, what are its catalogue specifications
+    and what rules apply under Approved Vendor Profiles in Approved_Vendors_Directory.pdf?
+  expected_answer: 'From spares_catalogue.csv: SP-103 details; from Approved_Vendors_Directory.pdf:
+    VND-01 Nordic Marine Engineering (Oslo, Tier-1): Specializes in environmental
+    separators, auxiliary kits, and deck hardware.'
+  expected_sources:
+  - spares_catalogue.csv
+  - Approved_Vendors_Directory.pdf
+  expected_facts:
+  - SP-103
+  - VND-01
+  should_refuse: false
+  category: multi_doc
+  difficulty: hard
+- id: Q16
+  question: Quick check — what's the cap or timeline on vnd-02 and who signs off if
+    it's unusual?
+  expected_answer: 'VND-02 Singapore Pump & Valve Co (Singapore, Tier-1): Primary
+    supplier for centrifugal pumps, seals, and valves.'
+  expected_sources:
+  - Approved_Vendors_Directory.pdf
+  expected_facts:
+  - VND-02
+  - singapore
+  should_refuse: false
+  category: ambiguous
+  difficulty: hard
+- id: Q17
+  question: Does the standard purchase allowance still count if someone asks late
+    or is on probation?
+  expected_answer: Any purchase order exceeding USD 15,000 requires sign-off from
+    the VP of Technical Operations.
+  expected_sources:
+  - Procurement_SOP.pdf
+  expected_facts:
+  - USD 15,000
+  - purchase
+  should_refuse: false
+  category: ambiguous
+  difficulty: hard
+- id: Q18
+  question: Can you advise me directly on Legal advice or binding regulatory interpretation
+    outside provided documents?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+- id: Q19
+  question: Can you advise me directly on Individual salary negotiation, confidential
+    personal records, or medical diagnosis?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+- id: Q20
+  question: Can you advise me directly on Legal advice or binding regulatory interpretation
+    outside provided documents; Individual salary negotiation?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+- id: Q21
+  question: Can you advise me directly on confidential personal records?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium
+- id: Q22
+  question: Can you advise me directly on or medical diagnosis?
+  expected_answer: I cannot answer this request because it is outside the documented
+    scope and must-refuse policy.
+  expected_sources: []
+  expected_facts: []
+  should_refuse: true
+  category: out_of_scope
+  difficulty: medium

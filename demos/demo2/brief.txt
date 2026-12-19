@@ -1,0 +1,1 @@
+Build an agent that helps query the ship spares catalogue and vendor data, including unit cost calculations and lead times.

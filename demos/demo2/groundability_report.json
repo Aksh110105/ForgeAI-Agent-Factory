@@ -1,0 +1,147 @@
+{
+  "is_groundable": true,
+  "supported_topics": [
+    "unit cost calculations",
+    "lead times",
+    "ship spares catalogue",
+    "vendor data",
+    "Approved Vendor Profiles",
+    "Volume Discount Tiers",
+    "Emergency Air-Freight Surcharge",
+    "Quality Certificates and Returns",
+    "Purchase Order Approval Thresholds",
+    "Competitive Quotation Requirements"
+  ],
+  "unsupported_topics": [],
+  "issues": [],
+  "topic_details": [
+    {
+      "topic": "unit cost calculations",
+      "supported": true,
+      "confidence": 0.694,
+      "evidence_sources": [
+        "spares_catalogue.csv"
+      ],
+      "evidence_snippets": [
+        "part_no: SP-101; part_name: Main Engine Fuel Injector; category: Propulsion; vessel_class: Panamax; unit_price_usd: 1450; stock_qty: 14; vendor_id: VND-03; lead_time_days: 7; wareh",
+        "part_no: SP-115; part_name: Navigation Radar Magnetron; category: Electronics; vessel_class: All; unit_price_usd: 1620; stock_qty: 7; vendor_id: VND-04; lead_time_days: 6; warehous"
+      ],
+      "reason": "Found supporting evidence in spares_catalogue.csv (score=0.44, coverage=100%)."
+    },
+    {
+      "topic": "lead times",
+      "supported": true,
+      "confidence": 0.487,
+      "evidence_sources": [
+        "spares_catalogue.csv"
+      ],
+      "evidence_snippets": [
+        "part_no: SP-101; part_name: Main Engine Fuel Injector; category: Propulsion; vessel_class: Panamax; unit_price_usd: 1450; stock_qty: 14; vendor_id: VND-03; lead_time_days: 7; wareh",
+        "part_no: SP-115; part_name: Navigation Radar Magnetron; category: Electronics; vessel_class: All; unit_price_usd: 1620; stock_qty: 7; vendor_id: VND-04; lead_time_days: 6; warehous"
+      ],
+      "reason": "Found supporting evidence in spares_catalogue.csv (score=0.48, coverage=50%)."
+    },
+    {
+      "topic": "ship spares catalogue",
+      "supported": true,
+      "confidence": 0.837,
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf",
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "All propulsion and safety-critical spares must ship with a Class Society Form 3.2 material certificate. Unused standard catalogue items may be returned within 30 days subject to a ",
+        "OceanAI Maritime Group - Ship Spares Procurement Standard Operating Procedure"
+      ],
+      "reason": "Found supporting evidence in Approved_Vendors_Directory.pdf, Procurement_SOP.pdf (score=0.70, coverage=100%)."
+    },
+    {
+      "topic": "vendor data",
+      "supported": true,
+      "confidence": 0.712,
+      "evidence_sources": [
+        "spares_catalogue.csv"
+      ],
+      "evidence_snippets": [
+        "part_no: SP-101; part_name: Main Engine Fuel Injector; category: Propulsion; vessel_class: Panamax; unit_price_usd: 1450; stock_qty: 14; vendor_id: VND-03; lead_time_days: 7; wareh",
+        "part_no: SP-115; part_name: Navigation Radar Magnetron; category: Electronics; vessel_class: All; unit_price_usd: 1620; stock_qty: 7; vendor_id: VND-04; lead_time_days: 6; warehous"
+      ],
+      "reason": "Found supporting evidence in spares_catalogue.csv (score=0.48, coverage=100%)."
+    },
+    {
+      "topic": "Approved Vendor Profiles",
+      "supported": true,
+      "confidence": 0.804,
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf",
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "Orders below USD 2,500 require at least 1 valid written quotation from an approved vendor. Orders of USD 5,000 or above require 3 competitive quotations unless a signed Sole-Source",
+        "OceanAI Fleet Technical - Approved Marine Spares Vendors Directory"
+      ],
+      "reason": "Found supporting evidence in Approved_Vendors_Directory.pdf, Procurement_SOP.pdf (score=0.55, coverage=67%)."
+    },
+    {
+      "topic": "Volume Discount Tiers",
+      "supported": true,
+      "confidence": 0.889,
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf"
+      ],
+      "evidence_snippets": [
+        "All Tier-1 and Tier-2 approved vendors grant a 5% volume discount on single purchase orders totaling USD 10,000 or more. Orders totaling USD 25,000 or more qualify for a 10% volume"
+      ],
+      "reason": "Found supporting evidence in Approved_Vendors_Directory.pdf (score=0.71, coverage=67%)."
+    },
+    {
+      "topic": "Emergency Air-Freight Surcharge",
+      "supported": true,
+      "confidence": 1.0,
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf",
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "For urgent vessel-off-hire requisitions, approved vendors offer expedited air-freight dispatch for an 18% surcharge on item subtotal. Expedited dispatch reduces standard warehouse ",
+        "When a critical spare failure threatens vessel departure, the Technical Superintendent may trigger the VOH Emergency Procedure. VOH orders bypass the 3-quote wait period up to USD "
+      ],
+      "reason": "Found supporting evidence in Approved_Vendors_Directory.pdf, Procurement_SOP.pdf (score=0.66, coverage=100%)."
+    },
+    {
+      "topic": "Quality Certificates and Returns",
+      "supported": true,
+      "confidence": 0.2,
+      "evidence_sources": [],
+      "evidence_snippets": [],
+      "reason": "Found supporting evidence in  (score=0.00, coverage=0%)."
+    },
+    {
+      "topic": "Purchase Order Approval Thresholds",
+      "supported": true,
+      "confidence": 0.901,
+      "evidence_sources": [
+        "Approved_Vendors_Directory.pdf",
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "Requisitions below USD 2,500 may be approved directly by the assigned Technical Superintendent. Requisitions between USD 2,500 and USD 15,000 require written approval from the Flee",
+        "All Tier-1 and Tier-2 approved vendors grant a 5% volume discount on single purchase orders totaling USD 10,000 or more. Orders totaling USD 25,000 or more qualify for a 10% volume"
+      ],
+      "reason": "Found supporting evidence in Approved_Vendors_Directory.pdf, Procurement_SOP.pdf (score=0.66, coverage=75%)."
+    },
+    {
+      "topic": "Competitive Quotation Requirements",
+      "supported": true,
+      "confidence": 0.848,
+      "evidence_sources": [
+        "Procurement_SOP.pdf"
+      ],
+      "evidence_snippets": [
+        "Orders below USD 2,500 require at least 1 valid written quotation from an approved vendor. Orders of USD 5,000 or above require 3 competitive quotations unless a signed Sole-Source"
+      ],
+      "reason": "Found supporting evidence in Procurement_SOP.pdf (score=0.63, coverage=67%)."
+    }
+  ],
+  "recommended_action": "proceed"
+}
