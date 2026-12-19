@@ -1,7 +1,7 @@
 # ForgeAI — Company-Facing Engineering Review Report
 
 **Project:** ForgeAI — The Agent That Builds Agents (OceanAI Jr. GenAI Engineer Assignment)  
-**Repository Location:** `D:\Downloads\ForgeAI`  
+**Repository:** `Aksh110105/ForgeAI-Agent-Factory`  
 **Stack:** Python 3.12 · Pydantic v2 · FastAPI · Streamlit · Pytest · Pure-Python Hybrid BM25/TF-IDF  
 
 ---
