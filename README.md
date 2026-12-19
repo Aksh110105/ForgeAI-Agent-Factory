@@ -6,6 +6,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-REST_Runner-009688?logo=fastapi&logoColor=white)
 ![Pydantic](https://img.shields.io/badge/Pydantic-v2_Contracts-E92063)
 ![Pytest](https://img.shields.io/badge/Tests-42%2F42_Passing-2EA44F)
+![GitHub Actions CI](https://img.shields.io/badge/GitHub_Actions_CI-Passing-2EA44F?logo=githubactions&logoColor=white)
 ![Status](https://img.shields.io/badge/Repository-Private_Release-555555)
 
 ---
@@ -25,17 +26,24 @@ ForgeAI executes an 8-stage pipeline backed by strict Pydantic v2 contracts, a p
 
 ## 2. Key Capabilities
 
+### Mandatory Core Capabilities (All 9 OceanAI Assignment Requirements)
+
+| # | Capability | Classification | Summary |
+| :---: | :--- | :---: | :--- |
+| 1 | **Autonomous Intake Interviewer** | Mandatory Core | Reads brief + corpus summary, asks ≤5 clarifying questions (CLI interactive or unattended), outputs validated `Requirements`. |
+| 2 | **3-State Groundability Guard** | Mandatory Core | Audits every `must_answer` topic as `supported`, `partially_supported`, or `unsupported` with page/chunk refs; blocks ungrounded scopes without overwriting original requirements. |
+| 3 | **Declarative Agent Generator & Selective Tool Registry** | Mandatory Core | Emits `agent_definition.json` (`system_prompt`, `retrieval_config`, `tools`, `output_contract`, `citation_requirements`, `refusal_policy`, `document_identifiers`) with strict tool minimization across `csv_lookup`, `calculator`, `weather_api`, and `date_tool`. |
+| 4 | **Auto Evaluation Generator** | Mandatory Core | Auto-creates ≥20 diverse cases (`answerable`, `multi_doc`, `tool_use`, `ambiguous`, `false_refusal_trap`, `out_of_scope`) directly from input documents with provenance. |
+| 5 | **Bias-Defended Automated Judge** | Mandatory Core | Reports 6 independent metrics; deterministic ground truth cannot be overridden by an optional secondary LLM judge. |
+| 6 | **Critic–Optimizer Loop** | Mandatory Core | Classifies failures, applies ≤3 targeted surgical fixes (separating prompt vs. retrieval changes), reverts regressions, and freezes the golden eval set. |
+| 7 | **Honest Reproducible Reporting** | Mandatory Core | Emits `REPORT.md` (with explicit numerators/denominators and remaining failures), `iteration_logs.md`, YAML scorecards, `run_config.json`, and SHA-256 `document_manifest.json`. |
+| 8 | **Generic Agent Runner** | Mandatory Core | Loads *any* generated `agent_definition.json` via CLI, FastAPI REST API, or Streamlit UI. |
+| 9 | **Two Complete Demonstrations & Unseen-Brief Validation** | Mandatory Core | Full committed deterministic + live artifacts for two distinct domains (HR Policy & Ship Spares Procurement), plus unseen-corpus (`Bunker Fuel & PSC`) and conflicting-policy stress validation. |
+
+### Optional Stretch Features
+
 | Capability | Classification | Summary |
 | :--- | :---: | :--- |
-| **Autonomous Intake Interviewer** | Mandatory Core | Reads brief + corpus summary, asks ≤5 clarifying questions (CLI interactive or unattended), outputs validated `Requirements`. |
-| **3-State Groundability Guard** | Mandatory Core | Audits every `must_answer` topic as `supported`, `partially_supported`, or `unsupported` with page/chunk refs; blocks ungrounded scopes without overwriting original requirements. |
-| **Declarative Agent Generator** | Mandatory Core | Emits `agent_definition.json` with `system_prompt`, `retrieval_config`, `tools`, `output_contract`, `citation_requirements`, `refusal_policy`, and `document_identifiers`. |
-| **Selective Tool Registry** | Mandatory Core | Strictly minimizes attached tools across `csv_lookup`, `calculator`, `weather_api`, and `date_tool` (excluding irrelevant tools by design and test). |
-| **Auto Evaluation Generator** | Mandatory Core | Auto-creates ≥20 diverse cases (`answerable`, `multi_doc`, `tool_use`, `ambiguous`, `false_refusal_trap`, `out_of_scope`) directly from input documents with provenance. |
-| **Bias-Defended Automated Judge** | Mandatory Core | Reports 6 independent metrics; deterministic ground truth cannot be overridden by an optional secondary LLM judge. |
-| **Critic–Optimizer Loop** | Mandatory Core | Classifies failures, applies ≤3 targeted surgical fixes (separating prompt vs. retrieval changes), reverts regressions, and freezes the golden eval set. |
-| **Honest Reproducible Reporting** | Mandatory Core | Emits `REPORT.md` (with explicit numerators/denominators and remaining failures), `iteration_logs.md`, YAML scorecards, `run_config.json`, and SHA-256 `document_manifest.json`. |
-| **Generic Agent Runner** | Mandatory Core | Loads *any* generated `agent_definition.json` via CLI, FastAPI REST API, or Streamlit UI. |
 | **Prompt Tournament** | Optional Stretch | Evaluates 3 candidate prompt strategies (`--tournament`; **OFF by default** so the mandatory Critic–Optimizer loop runs visibly). |
 | **Cumulative Budget Enforcement** | Optional Stretch | Enforces run-wide token & latency budgets with pre-flight blocking and early stopping when iterations stop paying off. |
 | **Human Checkpoint** | Optional Stretch | Pauses after Intake/Groundability for requester review & inline edits (`--interactive --human-checkpoint` or Streamlit preview). |
@@ -366,19 +374,23 @@ ForgeAI-Agent-Factory/
 
 ## 14. Testing
 
-Run the complete verified suite (`42/42` passing in `2.10s`):
+Run the complete verified suite (`42/42` collected and passing locally and in remote GitHub Actions CI):
 ```bash
+pytest --collect-only -q
 pytest -v
 ```
 
-| Test File | Tests | Scope Verified |
+**Remote GitHub Actions CI:** **PASSED** (`42/42` tests + Pydantic artifact/manifest validation on `ubuntu-latest`, Python 3.12) — [Verified Workflow Run #50543519305](https://github.com/Aksh110105/ForgeAI-Agent-Factory/actions/runs/50543519305).
+
+| Test File | Collected Tests | Scope Verified |
 | :--- | :---: | :--- |
 | `tests/test_tools.py` | 9 | AST calculator safety, injection blocking, CSV lookup, date tool, strict tool minimization (`HR`, `Procurement`, `Weather`, `Date`). |
 | `tests/test_requirements.py` | 4 | ≤5 intake questions, Human Checkpoint editing, 3-state groundability with page/chunk refs & preserved `original_must_answer`, ungrounded blocking. |
 | `tests/test_eval_generation.py` | 2 | ≥20 auto-generated cases across all 6 categories with provenance + committed YAML validation. |
 | `tests/test_judge.py` | 7 | Deterministic scoring, fabricated-citation penalty, non-repeating Critic fixes, `prompt_defect` vs. `retrieval_miss` separation, `0`-token local mode, transient `503`/timeout retry, pre-flight budget blocking & `estimated_fallback` labeling. |
 | `tests/test_runner_and_e2e.py` | 4 | Generic loading of Demo 1 & Demo 2, FastAPI `/reload` + `/chat`, unseen-brief unattended E2E run, Regression Mode detection. |
-| `tests/test_stress_scenarios.py` | 17 | All 16 adversarial scenarios (malformed PDF, empty folder, duplicate SHA-256 docs, conflicting policies, effective dates, absent answers, ambiguous queries, false-refusal traps, missing CSV fields, duplicate CSV IDs, calculator injection, mocked weather timeout, markdown/incomplete LLM JSON, fabricated citations, embedded prompt injection) + 3rd unseen corpus E2E run. |
+| `tests/test_stress_scenarios.py` | 16 | All 16 adversarial scenarios + 3rd unseen corpus E2E run (scenarios 13 & 14 verified together in `test_13_and_14_extract_json_handles_markdown_and_incomplete_json`). |
+| **Total** | **42** | **42/42 passing** (`pytest -q`) |
 
 ---
 
@@ -461,8 +473,8 @@ Every factory run saves a self-contained, reproducible bundle (with `--preserve-
 
 - **Local Ollama execution not verified locally:** Code and `health_check()` are implemented and unit-validated, but Ollama was not live-executed on the development laptop (CPU-only `i5-1335U`, Intel Iris Xe, ~2.2 GB free RAM).
 - **Docker execution not verified locally:** `Dockerfile` is included and reviewed, but container build/startup was not executed because Docker Desktop is not installed on the development machine.
-- **Remote GitHub Actions CI pending first push:** `.github/workflows/ci.yml` mirrors verified local commands (`pytest -v` + Pydantic manifest checks) and will run remotely once pushed.
 - **Lexical retrieval & groundability vocabulary ceiling:** Pure BM25 + TF-IDF can miss heavily paraphrased terms (e.g., Live Demo 2 `Q14`, where `"availability"` did not lexically match CSV column `"stock_qty"`).
+- **Remote GitHub Actions CI verified:** Passed on `ubuntu-latest` (Python 3.12, `42/42` tests + Pydantic manifest validation) — [Workflow Run #50543519305](https://github.com/Aksh110105/ForgeAI-Agent-Factory/actions/runs/50543519305).
 
 ---
 
